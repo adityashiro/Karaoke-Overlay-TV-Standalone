@@ -1,0 +1,2912 @@
+<!doctype html><html lang="id" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karaoke Overlay TV v10.1 (Standalone)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Dela+Gothic+One&family=Inter:wght@500;600;700;800&family=Montserrat:wght@600;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Orbitron:wght@700;900&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Shippori+Mincho:wght@700;800&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="dark"]{
+  --bg:#090a0f;
+  --c:#12141c;
+  --c2:#1a1d28;
+  --l:#272b3a;
+  --t:#f5f6fa;
+  --m:#9aa1b2;
+  --btn:#f5f6fa;
+  --btn-t:#0b0c10;
+  --active-bg:#222636;
+  --active-bd:#60a5fa;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --accent:#38bdf8;
+}
+:root[data-theme="light"]{
+  --bg:#f2f4f8;
+  --c:#ffffff;
+  --c2:#f6f8fb;
+  --l:#dde2ec;
+  --t:#0f172a;
+  --m:#64748b;
+  --btn:#0f172a;
+  --btn-t:#ffffff;
+  --active-bg:#eef2ff;
+  --active-bd:#2563eb;
+  --ok:#16a34a;
+  --err:#dc2626;
+  --accent:#2563eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Plus Jakarta Sans","Noto Sans JP",sans-serif;transition:background .15s,color .15s}
+header{position:sticky;top:0;z-index:40;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--l);gap:8px;flex-wrap:wrap}
+header h1{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(385px,500px) 1fr;gap:16px;padding:14px 16px;max-width:1500px;margin:auto;align-items:start}
+
+/* STICKY RIGHT PREVIEW PANE */
+.right-pane{
+  position:sticky;
+  top:58px;
+  max-height:calc(100vh - 70px);
+  overflow-y:auto;
+  padding-right:2px;
+}
+@media(max-width:920px){
+  main{grid-template-columns:1fr}
+  .right-pane{position:sticky;top:52px;z-index:30;background:var(--bg);padding-bottom:8px;border-bottom:1px solid var(--l);max-height:none}
+}
+
+.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:13px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--m);display:flex;justify-content:space-between;align-items:center;gap:6px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0;color:var(--m)}
+input,select,textarea,button{font:inherit;color:var(--t);background:var(--c2);border:1px solid var(--l);border-radius:8px;padding:6px 10px}
+input:focus,select:focus,textarea:focus{outline:1.5px solid var(--active-bd)}
+input[type=color]{padding:0;width:42px;height:28px;cursor:pointer;border-radius:6px}
+input[type=range]{padding:0;flex:1;accent-color:var(--accent)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+textarea{width:100%;height:140px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;resize:vertical}
+button{cursor:pointer;font-weight:600;transition:transform .08s,opacity .12s,border-color .15s}
+button:hover{opacity:.92}
+button:active{transform:scale(.98)}
+button.p{background:var(--btn);color:var(--btn-t);border-color:var(--btn)}
+button.rec-btn{background:#dc2626;color:#fff;border-color:#ef4444}
+button.rec-btn.recording{background:#991b1b;animation:pulseRec 1.2s infinite}
+@keyframes pulseRec{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+button.sm{padding:4px 9px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.m{color:var(--m);font-size:12.5px}
+#np{font-size:16px;font-weight:800;margin-bottom:8px;overflow-wrap:anywhere}
+#q,#yr{list-style:none;margin:10px 0 0;padding:0;max-height:260px;overflow:auto}
+#q li,#yr li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;align-items:center;border:1px solid transparent}
+#q li{cursor:pointer}
+#q li:hover,#yr li:hover{background:var(--c2)}
+#q li.on{background:var(--active-bg);border-color:var(--active-bd)}
+#q small,#yr small{color:var(--m);white-space:nowrap}
+.yt-meta{display:flex;gap:8px;align-items:center;min-width:0;flex:1}
+.yt-meta img{width:56px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#000}
+.yt-txt{min-width:0;overflow:hidden}
+.yt-t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ytWrap{margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid var(--l);background:#000;aspect-ratio:16/9}
+#ytPlayer{width:100%;height:100%}
+details summary{cursor:pointer;font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--m);user-select:none}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;max-height:220px;overflow-y:auto;padding-right:2px}
+.chips button{padding:7px 9px;font-size:12px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.chips button.active-preset{background:var(--active-bg);border-color:var(--active-bd);box-shadow:0 0 0 1px var(--active-bd)}
+.chip-l{display:flex;align-items:center;gap:6px;min-width:0}
+.chip-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.35)}
+.del-p{color:var(--err);font-weight:800;padding:0 4px;border-radius:4px;font-size:13px}
+.del-p:hover{background:rgba(239,68,68,.15)}
+
+#pv{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:1px solid var(--l);background:repeating-conic-gradient(var(--c2) 0 25%,var(--bg) 0 50%) 0 0/20px 20px}
+#pv iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--c2);border:1px solid var(--l)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--m)}
+.dot.live{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.err{background:var(--err)}
+#sttBox{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--c2);border:1px solid var(--l);min-height:60px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#sttInterim{color:var(--m);font-style:italic}
+#sttTrans{margin-top:6px;padding-top:6px;border-top:1px dashed var(--l);font-size:13px;color:var(--accent);font-weight:600}
+#errBanner{display:none;background:#7f1d1d;color:#fecaca;padding:10px 16px;font-size:13px;border-bottom:1px solid #ef4444}
+.sub-sec{margin-top:12px;padding-top:10px;border-top:1px solid var(--l)}
+.ppt-box{background:var(--c2);border:1px solid var(--l);border-radius:10px;padding:10px 12px;margin-top:8px}
+.sync-bar{background:var(--c2);border:1px solid var(--l);border-radius:10px;padding:10px;margin-top:8px}
+.time-readout{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--accent);font-weight:700}
+.pill-tag{font-size:10px;padding:2px 6px;border-radius:6px;background:var(--active-bg);color:var(--accent);font-weight:800}
+
+
+
+#pvStage #bgMediaLayer{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  display:none;
+}
+#bgMediaLayer img, #bgMediaLayer video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scale(1.04);
+}
+#pvStage #tt{display:none;position:absolute;top:32px;left:64px;right:64px;z-index:2;font:700 20px -apple-system,BlinkMacSystemFont,"SF Pro Display","Plus Jakarta Sans","Noto Sans JP",sans-serif;letter-spacing:-.01em;opacity:.78}
+
+#pvStage #stage{
+  position:absolute;
+  z-index:5;
+  left:50%;
+  top:54%;
+  transform:translate(-50%, -50%) rotate(var(--tilt, 0deg));
+  width:52%;
+  max-width:calc(100vw - 64px);
+  max-height:calc(100vh - 64px);
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  perspective:1000px;
+  transition:left .25s ease, top .25s ease, width .25s ease, transform .25s ease;
+}
+#cd{
+  min-height:1.1em;
+  letter-spacing:.28em;
+  font-size:.46em;
+  opacity:.85;
+  line-height:1.1;
+}
+#rows{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+}
+
+/* =========================================================
+   POWERPOINT-STYLE ENTRANCE (IN) ANIMATIONS
+   ========================================================= */
+@keyframes pptFadeIn{
+  0%{opacity:0}
+  100%{opacity:1}
+}
+@keyframes pptFloatUpIn{
+  0%{opacity:0;transform:translate3d(0,30px,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes pptFloatDownIn{
+  0%{opacity:0;transform:translate3d(0,-30px,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes pptFlyLeftIn{
+  0%{opacity:0;transform:translate3d(-70px,0,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes pptFlyRightIn{
+  0%{opacity:0;transform:translate3d(70px,0,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes pptZoomIn{
+  0%{opacity:0;transform:scale(.62)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes pptZoomOutIn{
+  0%{opacity:0;transform:scale(1.38)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes pptWipeRightIn{
+  0%{opacity:0;transform:translate3d(-24px,0,0) scaleX(.75);transform-origin:left center}
+  100%{opacity:1;transform:translate3d(0,0,0) scaleX(1);transform-origin:left center}
+}
+@keyframes pptSplitIn{
+  0%{opacity:0;transform:scaleY(.15)}
+  100%{opacity:1;transform:scaleY(1)}
+}
+@keyframes pptBlurFocusIn{
+  0%{opacity:0;filter:blur(16px);transform:scale(.95)}
+  100%{opacity:1;filter:blur(0);transform:scale(1)}
+}
+@keyframes pptLetterExpandIn{
+  0%{opacity:0;letter-spacing:.26em;filter:blur(6px)}
+  100%{opacity:1;letter-spacing:var(--ls, 1px);filter:blur(0)}
+}
+@keyframes pptBounceIn{
+  0%{opacity:0;transform:translate3d(0,26px,0) scale(.78)}
+  62%{opacity:1;transform:translate3d(0,-5px,0) scale(1.05)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+
+/* =========================================================
+   POWERPOINT-STYLE EXIT (OUT) ANIMATIONS
+   ========================================================= */
+@keyframes outFade{
+  0%{opacity:1}
+  100%{opacity:0}
+}
+@keyframes outFloatUp{
+  0%{opacity:1;transform:translate3d(0,0,0)}
+  100%{opacity:0;transform:translate3d(0,-28px,0)}
+}
+@keyframes outFloatDown{
+  0%{opacity:1;transform:translate3d(0,0,0)}
+  100%{opacity:0;transform:translate3d(0,28px,0)}
+}
+@keyframes outFlyLeft{
+  0%{opacity:1;transform:translate3d(0,0,0)}
+  100%{opacity:0;transform:translate3d(-70px,0,0)}
+}
+@keyframes outFlyRight{
+  0%{opacity:1;transform:translate3d(0,0,0)}
+  100%{opacity:0;transform:translate3d(70px,0,0)}
+}
+@keyframes outZoomOut{
+  0%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(.62)}
+}
+@keyframes outZoomIn{
+  0%{opacity:1;transform:scale(1);filter:blur(0)}
+  100%{opacity:0;transform:scale(1.32);filter:blur(8px)}
+}
+@keyframes outBlur{
+  0%{opacity:1;filter:blur(0);transform:scale(1)}
+  100%{opacity:0;filter:blur(14px);transform:scale(.96)}
+}
+@keyframes outWipe{
+  0%{opacity:1;transform:scaleX(1);transform-origin:right center}
+  100%{opacity:0;transform:scaleX(.2);transform-origin:right center}
+}
+
+.anim-in-item{
+  animation-duration:var(--dur-in, .75s);
+  animation-delay:var(--delay-in, 0ms);
+  animation-fill-mode:both;
+  animation-timing-function:cubic-bezier(.22,1,.36,1);
+  will-change:transform,opacity,filter;
+}
+.in-ppt-fade{animation-name:pptFadeIn;animation-timing-function:ease}
+.in-ppt-float-up{animation-name:pptFloatUpIn}
+.in-ppt-float-down{animation-name:pptFloatDownIn}
+.in-ppt-fly-left{animation-name:pptFlyLeftIn}
+.in-ppt-fly-right{animation-name:pptFlyRightIn}
+.in-ppt-zoom-in{animation-name:pptZoomIn}
+.in-ppt-zoom-out{animation-name:pptZoomOutIn}
+.in-ppt-wipe-right{animation-name:pptWipeRightIn}
+.in-ppt-split{animation-name:pptSplitIn}
+.in-ppt-blur-focus{animation-name:pptBlurFocusIn}
+.in-ppt-letter-expand{animation-name:pptLetterExpandIn}
+.in-ppt-bounce{animation-name:pptBounceIn}
+.in-none{animation:none !important}
+
+.anim-out-wrap{
+  animation-duration:var(--dur-out, .65s);
+  animation-fill-mode:forwards;
+  animation-timing-function:cubic-bezier(.4,0,.2,1);
+  will-change:transform,opacity,filter;
+}
+.out-out-fade{animation-name:outFade;animation-timing-function:ease}
+.out-out-float-up{animation-name:outFloatUp}
+.out-out-float-down{animation-name:outFloatDown}
+.out-out-fly-left{animation-name:outFlyLeft}
+.out-out-fly-right{animation-name:outFlyRight}
+.out-out-zoom-out{animation-name:outZoomOut}
+.out-out-zoom-in{animation-name:outZoomIn}
+.out-out-blur{animation-name:outBlur}
+.out-out-wipe{animation-name:outWipe}
+.out-none{opacity:0 !important;animation:none !important}
+
+/* =========================================================
+   EDITORIAL & MUSIC VIDEO LAYOUT MODES
+   ========================================================= */
+.layout-flow{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.26em;
+  width:100%;
+  justify-content:var(--jc, center);
+}
+.layout-mv-spread{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  gap:16px;
+}
+.layout-mv-columns{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  column-gap:32px;
+  row-gap:6px;
+  width:100%;
+}
+.mv-col{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.mv-col-right{
+  align-items:var(--col-r-align, flex-start);
+}
+.layout-mv-stacked{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  width:100%;
+  align-items:var(--jc, center);
+}
+
+.word-span{
+  display:inline-block;
+  white-space:normal;
+  overflow-wrap:break-word;
+  word-break:break-word;
+}
+
+.grad-word{
+  background-image:var(--grad);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px var(--glow-blur, 16px) var(--glow, rgba(0,0,0,.45)));
+}
+.solid-word{
+  color:var(--c1);
+  text-shadow:var(--sh);
+}
+
+.line{
+  line-height:1.18;
+  letter-spacing:var(--ls, 1px);
+  width:100%;
+}
+.line.active{opacity:1}
+.line.next{opacity:.72;font-size:.62em;text-shadow:var(--sh)}
+
+/* Card Themes */
+.sub-card{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:100%;
+  padding:16px 24px;
+  border-radius:20px;
+  position:relative;
+}
+.card-apple-glass-dark{
+  background:linear-gradient(145deg,rgba(22,25,36,.82),rgba(11,13,20,.72));
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.card-apple-glass-light{
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(241,245,249,.8));
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 18px 44px rgba(15,23,42,.18), inset 0 1px 0 rgba(255,255,255,1);
+}
+.card-tokyo-editorial{
+  background:rgba(10,12,18,.9);
+  border-radius:10px;
+  border-left:6px solid var(--c2);
+  border-top:1px solid rgba(255,255,255,.14);
+  border-right:1px solid rgba(255,255,255,.14);
+  border-bottom:1px solid rgba(255,255,255,.14);
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+}
+.card-shibuya-neon{
+  background:linear-gradient(135deg,rgba(18,6,32,.86),rgba(7,18,34,.84));
+  backdrop-filter:blur(14px);
+  border-radius:14px;
+  border:2px solid var(--c2);
+  box-shadow:0 0 28px rgba(0,240,255,.28), 0 14px 36px rgba(0,0,0,.58);
+}
+.card-cinema-letterbox{
+  background:rgba(0,0,0,.86);
+  border-radius:4px;
+  border-top:2px solid var(--c2);
+  border-bottom:2px solid var(--c2);
+  padding:14px 36px;
+  box-shadow:0 16px 40px rgba(0,0,0,.65);
+}
+.card-pill-badge{
+  background:rgba(12,16,24,.92);
+  border-radius:999px;
+  border:2px solid rgba(255,255,255,.22);
+  padding:12px 32px;
+  box-shadow:0 14px 34px rgba(0,0,0,.55);
+}
+.card-clean-nobox{
+  background:transparent;
+  padding:2px 4px;
+  box-shadow:none;
+  border:none;
+}
+
+.jp-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  padding:2px 9px;
+  border-radius:99px;
+  background:rgba(255,255,255,.12);
+  color:var(--c2);
+  width:fit-content;
+}
+.jp-dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--c2);
+  box-shadow:0 0 8px var(--c2);
+}
+
+.sub-primary{
+  line-height:1.18;
+  letter-spacing:var(--ls, 1px);
+  width:100%;
+}
+.sub-interim{opacity:.78}
+.sub-translated{
+  font-size:.5em;
+  line-height:1.32;
+  font-weight:600;
+  padding-top:7px;
+  border-top:1px solid rgba(255,255,255,.15);
+  overflow-wrap:break-word;
+  letter-spacing:0;
+}
+.card-clean-nobox .sub-translated{border-top:none;padding-top:4px;text-shadow:var(--sh)}
+
+
+/* STANDALONE EMBEDDED OVERLAY STAGE + ANDROID TV FULLSCREEN MODE */
+#pvStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  transition: background .25s ease;
+}
+body.tv-fullscreen {
+  overflow: hidden !important;
+}
+body.tv-fullscreen header,
+body.tv-fullscreen main > div:first-child,
+body.tv-fullscreen .obs-card,
+body.tv-fullscreen .pv-toolbar {
+  display: none !important;
+}
+body.tv-fullscreen main {
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+body.tv-fullscreen .right-pane {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: none !important;
+  padding: 0 !important;
+  z-index: 9999 !important;
+  background: #000 !important;
+}
+body.tv-fullscreen .pv-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: transparent !important;
+}
+body.tv-fullscreen #pv {
+  width: 100vw !important;
+  height: 100vh !important;
+  aspect-ratio: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+#exitTvBtn {
+  display: none;
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10001;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+#exitTvBtn:hover, #exitTvBtn:focus {
+  opacity: 1;
+  outline: 2px solid #38bdf8;
+}
+body.tv-fullscreen #exitTvBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* D-pad / Remote TV focus highlight */
+button:focus, input:focus, select:focus, textarea:focus, a:focus {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px;
+}
+
+</style></head><body>
+<div id="errBanner"></div>
+<header>
+  <h1>Karaoke & Music Video Motion <span class="badge" id="jsStatus">Memuat...</span></h1>
+  <div class="row">
+    <button type="button" id="resetCacheBtn" class="sm">Reset Cache & Reload</button>
+    <button type="button" id="themeBtn" class="sm">Light / Dark</button>
+  </div>
+</header>
+
+<main>
+<div>
+  <div class="card">
+    <h2>Sedang diputar & Pengaturan Lirik <span class="time-readout" id="timeDbg">00:00.0</span></h2>
+    <div id="np">Belum ada lagu</div>
+    <audio id="au" controls style="width:100%"></audio>
+    <div id="ytWrap" style="display:none"><div id="ytPlayer"></div></div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" id="pr">Sebelumnya</button>
+      <button type="button" id="nx">Berikutnya</button>
+    </div>
+
+    <!-- IMPROVED VOCAL REMOVER BOX -->
+    <div class="ppt-box">
+      <div class="row" style="justify-content:space-between">
+        <label style="margin:0;color:var(--t);font-weight:700"><input type="checkbox" id="vc"> Kurangi Vokal (Vocal Remover)</label>
+        <span class="badge" id="vcStatus">Mati</span>
+      </div>
+      <label style="margin-top:6px">Kekuatan Hapus Vokal <input type="range" id="vcStrength" min="20" max="100" step="5" value="85"><b id="vcStrengthV">85%</b></label>
+      <label style="margin-bottom:0">Mode Filter <select id="vcMode" style="flex:1;min-width:0">
+        <option value="hybrid">Hybrid (Center Phase + Vocal Band Cut — Paling Bersih)</option>
+        <option value="center">Center Phase Cancel (Lagu Stereo Original)</option>
+        <option value="band">Mid-Band Vocal Cut (Cocok Juga untuk Audio Mono)</option>
+      </select></label>
+      <div class="m" style="margin-top:4px;font-size:11.5px">Bekerja pada file audio lokal (mp3/m4a/wav/mp4). Untuk YouTube gunakan video karaoke/instrumental.</div>
+    </div>
+
+    <!-- LYRIC VISIBILITY & UPCOMING CONTROLS -->
+    <div class="ppt-box">
+      <label style="margin-top:0;color:var(--t);font-weight:700">
+        <span>Sembunyikan lirik sebelum waktunya (Intro)</span>
+        <input type="checkbox" id="s_hideBeforeStart" checked>
+      </label>
+      <label style="margin-bottom:0;color:var(--t);font-weight:700">
+        <span>Tampilkan Upcoming Lirik (Baris Berikutnya)</span>
+        <input type="checkbox" id="s_showUpcoming">
+      </label>
+    </div>
+
+    <div class="sync-bar">
+      <label style="margin-top:0">Geser Sinkron Lirik <input type="range" id="ofs" min="-20" max="20" step="0.05" value="0"><b id="ov">0.00s</b></label>
+      <div class="row">
+        <button type="button" id="oFastBig" class="sm">+0.5s (Lebih Cepat)</button>
+        <button type="button" id="o1" class="sm">+0.1s</button>
+        <button type="button" id="o2" class="sm">-0.1s</button>
+        <button type="button" id="oSlowBig" class="sm">-0.5s (Lebih Lambat)</button>
+        <button type="button" id="oReset" class="sm">0.0s</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" id="o3" class="sm p">Baris Pertama Mulai Sekarang</button>
+        <span class="m">Klik tepat saat penyanyi mulai menyanyi baris 1.</span>
+      </div>
+    </div>
+
+    <label>Versi lirik <select id="cs" style="flex:1;min-width:0"></select></label>
+    <div class="row"><input id="qs" placeholder="Cari lirik: artis judul" style="flex:1"><button type="button" id="qb">Cari lirik</button></div>
+    <div class="row" style="margin-top:6px"><span class="m">Buka situs:</span><button type="button" id="s1" class="sm">LRCLIB</button><button type="button" id="s2" class="sm">Google LRC</button><button type="button" id="s3" class="sm">Google Karaoke</button></div>
+    <div id="ls" class="m" style="margin-top:6px"></div>
+  </div>
+
+  <!-- CUSTOM BACKGROUND CONTROLLER -->
+  <div class="card">
+    <h2>Pengaturan Background Overlay (Bebas Atur) <span class="pill-tag">CUSTOM BG</span></h2>
+    <label style="margin-top:0">Jenis Background
+      <select id="s_bgMode" style="flex:1;min-width:0">
+        <option value="transparent">Transparan (Untuk OBS / TikTok Live)</option>
+        <option value="solid">Warna Solid Bebas (Hitam, Putih, Green Screen)</option>
+        <option value="gradient">Gradasi 2 Warna Estetik</option>
+        <option value="image">Gambar Custom (Upload Foto / Wallpaper)</option>
+        <option value="video">Video Loop Custom (Upload MP4 / WebM)</option>
+      </select>
+    </label>
+
+    <div id="bgSolidRow" style="display:none">
+      <label>Pilih Warna Background <input type="color" id="s_bgColor1" value="#0f1117"></label>
+      <div class="row">
+        <button type="button" class="sm" data-bg-preset="#000000">Hitam Pekat</button>
+        <button type="button" class="sm" data-bg-preset="#f8fafc">Putih Bersih</button>
+        <button type="button" class="sm" data-bg-preset="#00b140">Green Screen</button>
+        <button type="button" class="sm" data-bg-preset="#0047bb">Blue Screen</button>
+        <button type="button" class="sm" data-bg-preset="#1c1917">Warm Studio</button>
+      </div>
+    </div>
+
+    <div id="bgGradRow" style="display:none">
+      <div class="row">
+        <label style="flex:1">Warna 1 <input type="color" id="s_bgGrad1" value="#1e1b4b"></label>
+        <label style="flex:1">Warna 2 <input type="color" id="s_bgGrad2" value="#090a0f"></label>
+      </div>
+      <label>Sudut Gradasi <input type="range" id="s_bgAngle" min="0" max="360" step="5" value="135"><b id="s_bgAngleV">135°</b></label>
+    </div>
+
+    <div id="bgMediaRow" style="display:none">
+      <div class="row" style="margin-top:6px">
+        <button type="button" id="uploadBgBtn" class="sm p">Pilih File Gambar / Video</button>
+        <button type="button" id="clearBgMediaBtn" class="sm">Hapus Media</button>
+        <span class="m" id="bgMediaStatus">Belum ada file dipilih</span>
+      </div>
+      <input type="file" id="bgMediaFile" accept="image/*,video/mp4,video/webm" hidden>
+      <label>Kecerahan Background <input type="range" id="s_bgDim" min="10" max="100" step="5" value="80"><b id="s_bgDimV">80%</b></label>
+      <label>Blur Background <input type="range" id="s_bgBlur" min="0" max="24" step="1" value="0"><b id="s_bgBlurV">0px</b></label>
+    </div>
+  </div>
+
+  <!-- STUDIO RECORDER CARD -->
+  <div class="card">
+    <h2>Studio Perekam Video Overlay (Tanpa OBS) <span class="badge"><i id="recDot" class="dot"></i><span id="recState">Siap Rekam</span></span></h2>
+    <p class="m" style="margin:0 0 8px">Rekam tampilan Overlay (beserta background pilihanmu) + audio lagu/mic langsung jadi file video siap upload ke TikTok/Reels/Shorts.</p>
+    <div class="ppt-box">
+      <label style="margin-top:0">Sumber Audio Rekaman
+        <select id="recAudioSrc" style="flex:1;min-width:0">
+          <option value="music+mic">Audio Lagu Lokal + Mikrofon (Karaoke Cover)</option>
+          <option value="music">Hanya Audio Lagu Lokal (Tanpa Mic)</option>
+          <option value="mic">Hanya Mikrofon (Voiceover / Live Talk)</option>
+          <option value="tab">Audio Tab / Browser (Termasuk YouTube)</option>
+          <option value="none">Tanpa Audio (Video Overlay Saja)</option>
+        </select>
+      </label>
+      <div class="row" style="margin-top:8px">
+        <button type="button" id="recStartBtn" class="rec-btn">&#9679; Mulai Rekam Video</button>
+        <button type="button" id="recStopBtn" class="sm" disabled>&#9632; Stop &amp; Simpan</button>
+        <span class="time-readout" id="recTimer">00:00</span>
+      </div>
+      <div id="recDownloadArea" style="margin-top:8px;display:none"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cari & putar langsung dari YouTube</h2>
+    <div class="row">
+      <input id="ytq" placeholder="Cari lagu atau tempel link YouTube..." style="flex:1">
+      <button type="button" class="p" id="ytb">Cari / Putar YT</button>
+    </div>
+    <div id="ytStatus" class="m" style="margin-top:6px">Bisa ketik judul lagu atau tempel link YouTube (youtu.be / youtube.com).</div>
+    <ul id="yr"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Antrean lagu</h2>
+    <div class="row"><button type="button" class="p" id="addAudioBtn">Tambah lagu</button><span class="m">File lokal (mp3/m4a/wav/mp4) atau dari YouTube.</span></div>
+    <input type="file" id="af" multiple accept="audio/*,video/mp4,.lrc" hidden>
+    <ul id="q"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Sinkron per baris (Tap Sync)</h2>
+    <div id="tn" style="font-size:15px;font-weight:700;min-height:1.4em">-</div>
+    <div class="row" style="margin-top:8px"><button type="button" class="p" id="tp">Baris ini mulai sekarang (tekan T)</button><button type="button" id="tk">Lewati</button><button type="button" id="tb">Mundur</button><button type="button" id="tr">Reset sinkron</button></div>
+    <p class="m" style="margin:8px 0 0">Tekan T tepat saat baris di atas mulai dinyanyikan. Tersimpan per lagu.</p>
+  </div>
+
+  <div class="card">
+    <h2>Auto Transcribe & Auto Translate (Anti-Kedip)</h2>
+    <div class="row" style="justify-content:space-between">
+      <label style="margin:0;color:var(--t);font-weight:700"><input type="checkbox" id="sttOn"> Aktifkan Auto Subtitle</label>
+      <span class="badge"><i id="sttDot" class="dot"></i><span id="sttState">Mati</span></span>
+    </div>
+    <label>Bahasa suara (Input)
+      <select id="sttLang">
+        <option value="id-ID" selected>Indonesia (id-ID)</option>
+        <option value="en-US">English US (en-US)</option>
+        <option value="ja-JP">日本語 / Jepang (ja-JP)</option>
+        <option value="ko-KR">한국어 / Korea (ko-KR)</option>
+        <option value="es-ES">Español / Spanyol (es-ES)</option>
+        <option value="ar-SA">العربية / Arab (ar-SA)</option>
+      </select>
+    </label>
+    <label>Auto Translate ke
+      <select id="trLang">
+        <option value="off">Tidak diterjemahkan</option>
+        <option value="en" selected>English (EN)</option>
+        <option value="id">Indonesia (ID)</option>
+        <option value="ja">日本語 / Jepang (JA)</option>
+        <option value="ko">한국어 / Korea (KO)</option>
+        <option value="es">Español / Spanyol (ES)</option>
+        <option value="ar">العربية / Arab (AR)</option>
+      </select>
+    </label>
+    <label>Minimal kata di layar <input type="range" id="sttMin" min="1" max="10" step="1" value="1"><b id="sttMinV">1</b></label>
+    <label>Maksimal kata di layar <input type="range" id="sttMax" min="1" max="24" step="1" value="8"><b id="sttMaxV">8</b></label>
+    <label>Hilang otomatis setelah diam <input type="range" id="sttHide" min="1" max="10" step="0.5" value="2.5"><b id="sttHideV">2.5s</b></label>
+    <div class="row">
+      <button type="button" id="sttClear" class="sm">Bersihkan Teks</button>
+      <button type="button" id="sttTestBtn" class="sm p">Tes Slide IN &rarr; OUT</button>
+    </div>
+    <div id="sttBox">
+      <div><span id="sttFinal"></span> <span id="sttInterim"></span></div>
+      <div id="sttTrans"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Menu Preset & Gaya Teks <span class="badge" id="activePresetBadge">Custom</span></h2>
+    <div class="row" style="margin-bottom:8px">
+      <button type="button" id="nonPresetBtn" class="sm">Non-Preset (Polos Raw)</button>
+      <button type="button" id="saveCustomPresetBtn" class="sm p">+ Simpan Jadi Presetku</button>
+    </div>
+    <div class="chips" id="ps"></div>
+
+    <!-- POWERPOINT STYLE IN & OUT ANIMATION CONTROLS -->
+    <div class="sub-sec">
+      <h2>Animasi Slide IN & OUT (Ala PowerPoint) <span class="pill-tag">TIMING</span></h2>
+      <div class="ppt-box">
+        <label style="margin-top:0"><b>Animasi Masuk (IN)</b>
+          <select id="s_animIn" style="flex:1;min-width:0">
+            <option value="ppt-fade">Fade (Memudar Halus)</option>
+            <option value="ppt-float-up">Float Up (Melayang Naik)</option>
+            <option value="ppt-float-down">Float Down (Turun Halus)</option>
+            <option value="ppt-fly-left">Fly In from Left (Terbang dari Kiri)</option>
+            <option value="ppt-fly-right">Fly In from Right (Terbang dari Kanan)</option>
+            <option value="ppt-zoom-in">Zoom In (Membesar Fokus)</option>
+            <option value="ppt-zoom-out">Zoom Out (Mengecil Fokus)</option>
+            <option value="ppt-wipe-right">Wipe Right (Sapuan Tirai Kanan)</option>
+            <option value="ppt-split">Split Open (Membuka Tengah)</option>
+            <option value="ppt-blur-focus">Cinema Blur Focus (Fokus Lensa)</option>
+            <option value="ppt-letter-expand">Letter Expand (Huruf Merenggang)</option>
+            <option value="ppt-bounce">Bounce / Elastic (Memantul)</option>
+            <option value="ppt-auto-mix">Auto-Mix (Bergantian Tiap Slide)</option>
+            <option value="none">None (Langsung Muncul)</option>
+          </select>
+        </label>
+        <label>Durasi Masuk (Speed IN) <input type="range" id="s_durIn" min="0.15" max="2.5" step="0.05" value="0.75"><b id="s_durInV">0.75s</b></label>
+        <label>Jeda Per Kata (Stagger PPT) <input type="range" id="s_stagger" min="0" max="250" step="10" value="70"><b id="s_staggerV">70ms</b></label>
+
+        <div style="border-top:1px dashed var(--l);margin:8px 0"></div>
+
+        <label><b>Animasi Keluar (OUT)</b>
+          <select id="s_animOut" style="flex:1;min-width:0">
+            <option value="out-fade">Fade Out (Memudar Halus)</option>
+            <option value="out-float-up">Float Out Up (Naik Menghilang)</option>
+            <option value="out-float-down">Float Out Down (Turun Menghilang)</option>
+            <option value="out-fly-left">Fly Out Left (Terbang ke Kiri)</option>
+            <option value="out-fly-right">Fly Out Right (Terbang ke Kanan)</option>
+            <option value="out-zoom-out">Zoom Out (Mengecil Hilang)</option>
+            <option value="out-zoom-in">Zoom Expand (Membesar Kabur)</option>
+            <option value="out-blur">Cinema Blur Out (Kabur Lensa)</option>
+            <option value="out-wipe">Wipe Out (Sapuan Hilang)</option>
+            <option value="none">None (Langsung Hilang)</option>
+          </select>
+        </label>
+        <label style="margin-bottom:0">Durasi Keluar (Speed OUT) <input type="range" id="s_durOut" min="0.15" max="2.5" step="0.05" value="0.65"><b id="s_durOutV">0.65s</b></label>
+      </div>
+    </div>
+
+    <!-- EDITORIAL / MV LAYOUT & TYPOGRAPHY -->
+    <div class="sub-sec">
+      <h2>Gaya Susunan & Tipografi MV</h2>
+      <label>Tata Letak Kata (Layout)
+        <select id="s_layoutMode" style="flex:1;min-width:0">
+          <option value="mv-spread">MV Spread (LET &nbsp;&nbsp; THIS &nbsp;&nbsp; GO — Tersebar Lebar)</option>
+          <option value="mv-columns">MV 2-Kolom (MY/AND &nbsp;&nbsp; HEART/SOUL — Bertumpuk)</option>
+          <option value="mv-stacked">MV Stacked Center (1 Kata Per Baris Tengah)</option>
+          <option value="flow">Normal Flow (Kalimat Menyambung Biasa)</option>
+        </select>
+      </label>
+      <label>Pilih Font
+        <select id="fontPicker" style="flex:1;min-width:0">
+          <option value='"Inter", -apple-system, BlinkMacSystemFont, sans-serif'>Inter / Helvetica Clean (Editorial MV)</option>
+          <option value='"Plus Jakarta Sans", sans-serif'>Plus Jakarta Sans (Modern Clean)</option>
+          <option value='"Montserrat", sans-serif'>Montserrat Bold (Pop / MV)</option>
+          <option value='"Space Grotesk", sans-serif'>Space Grotesk (Indie / Alt MV)</option>
+          <option value='"Anton", sans-serif'>Anton (Impact MV Bold)</option>
+          <option value='"Bebas Neue", sans-serif'>Bebas Neue (Tall Cinema)</option>
+          <option value='"Dela Gothic One", "Noto Sans JP", sans-serif'>Dela Gothic One (Tokyo Street)</option>
+          <option value='"Syne", sans-serif'>Syne (Avant-Garde MV)</option>
+          <option value='"Orbitron", sans-serif'>Orbitron (Cyberpunk Futuristic)</option>
+          <option value='"Playfair Display", serif'>Playfair Display (Luxury Editorial)</option>
+          <option value='"Cinzel", serif'>Cinzel (Epic Movie Title)</option>
+          <option value='"Cormorant Garamond", serif'>Cormorant Garamond (Aesthetic Indie)</option>
+          <option value='"Oswald", sans-serif'>Oswald (Condensed Poster)</option>
+          <option value='"Shippori Mincho", "Noto Sans JP", serif'>Shippori Mincho (Kyoto Cinema)</option>
+          <option value='custom'>Ketik Nama Font Sistem Sendiri...</option>
+        </select>
+      </label>
+      <label id="customFontRow" style="display:none">Nama Font Sistem <input id="s_font" type="text" placeholder="Contoh: Helvetica Neue, Futura, Arial"></label>
+      <label>Skala Dinamis Kata
+        <select id="s_dynamicScale" style="flex:1;min-width:0">
+          <option value="uniform">Seragam / Rapi (Seperti Gambar Referensi)</option>
+          <option value="mv-hero">MV Hero (1 Kata Besar, Kalimat Panjang Rapi)</option>
+          <option value="mv-rhythmic">MV Rhythmic (Besar-Kecil Bergantian)</option>
+          <option value="mv-spotlight">MV Spotlight (Kata Akhir Menonjol)</option>
+        </select>
+      </label>
+      <label>Posisi Vertikal Layar <input type="range" id="s_yPos" min="8" max="92" step="1" value="54"><b id="s_yPosV">54%</b></label>
+      <label>Posisi Horizontal (Geser Kiri/Kanan) <input type="range" id="s_xPos" min="15" max="85" step="1" value="50"><b id="s_xPosV">50%</b></label>
+      <label>Lebar Area Teks <input type="range" id="s_maxW" min="25" max="96" step="1" value="52"><b id="s_maxWV">52%</b></label>
+      <label>Kemiringan Teks (Tilt) <input type="range" id="s_tilt" min="-12" max="12" step="1" value="0"><b id="s_tiltV">0°</b></label>
+    </div>
+
+    <details class="sub-sec" open>
+      <summary>Kustomisasi Warna, Ketebalan & Kotak</summary>
+      <div id="fs" style="margin-top:8px"></div>
+    </details>
+  </div>
+
+  <div class="card"><details><summary>Edit lirik manual</summary><textarea id="ly" spellcheck="false" style="margin-top:8px"></textarea>
+  <div class="row" style="margin-top:8px"><button type="button" class="p" id="ap">Terapkan</button><button type="button" id="st">Stempel baris berikut</button></div></details></div>
+</div>
+
+<!-- STICKY RIGHT PREVIEW & TV STAGE -->
+<button type="button" id="exitTvBtn">Keluar Layar Penuh TV (Back / Esc)</button>
+<div class="right-pane">
+  <div class="card pv-card" style="padding:10px;margin-bottom:10px">
+    <div class="row pv-toolbar" style="justify-content:space-between;margin-bottom:8px">
+      <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--m)">Live Preview &amp; Layar TV</span>
+      <div class="row">
+        <button type="button" id="pvTestBtn" class="sm">Tes Animasi</button>
+        <button type="button" id="tvFullscreenBtn" class="sm p">Mode Layar Penuh TV</button>
+      </div>
+    </div>
+    <div id="pv">
+      <div id="pvStage">
+        <div id="bgMediaLayer"></div>
+        <div id="tt"></div>
+        <div id="stage"><div id="cd"></div><div id="rows"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card obs-card" style="margin-bottom:10px">
+    <h2>Mode Standalone HTML &amp; Android TV / STB</h2>
+    <p class="m" style="margin:0">File ini berjalan <b>100% langsung tanpa Node.js / server</b>. Klik <b>Mode Layar Penuh TV</b> untuk tampil penuh di STB / Smart TV, atau tekan tombol <b>Back / Esc</b> pada remote TV untuk kembali ke menu kontrol.</p>
+  </div>
+</div>
+</main>
+
+<script>
+window.onerror = function (msg, src, line) {
+  const b = document.getElementById('errBanner');
+  if (b) {
+    b.style.display = 'block';
+    b.textContent = 'JS Error (baris ' + line + '): ' + msg;
+  }
+};
+
+const $ = (i) => document.getElementById(i);
+const au = $('au');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* Reset storage button */
+$('resetCacheBtn').onclick = () => {
+  try { localStorage.clear(); } catch {}
+  location.reload();
+};
+
+/* Theme switcher */
+const rootEl = document.documentElement;
+let currentTheme = 'dark';
+try { currentTheme = localStorage.ko_theme || 'dark'; } catch {}
+function applyTheme(t) {
+  currentTheme = t === 'light' ? 'light' : 'dark';
+  rootEl.setAttribute('data-theme', currentTheme);
+  $('themeBtn').textContent = currentTheme === 'dark' ? 'Panel: Dark' : 'Panel: Light';
+  try { localStorage.ko_theme = currentTheme; } catch {}
+}
+applyTheme(currentTheme);
+$('themeBtn').onclick = () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+
+/* Style, Presets, Custom Presets, BG, Visibility & PowerPoint Controls */
+let LY = [], MODE = 'karaoke', activePresetName = 'MV Editorial Spread';
+
+const defs = {
+  font: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+  size: 46,
+  fw: 700,
+  hideBeforeStart: true,
+  showUpcoming: false,
+  bgMode: 'transparent',
+  bgColor1: '#0f1117',
+  bgGrad1: '#1e1b4b',
+  bgGrad2: '#090a0f',
+  bgAngle: 135,
+  bgDim: 80,
+  bgBlur: 0,
+  layoutMode: 'mv-spread',
+  dynamicScale: 'uniform',
+  animIn: 'ppt-float-up',
+  durIn: 0.75,
+  stagger: 70,
+  animOut: 'out-fade',
+  durOut: 0.65,
+  colorMode: 'solid',
+  active: '#ffffff',
+  active2: '#cbd5e1',
+  next: '#e2e8f0',
+  stroke: '#000000',
+  sw: 0,
+  glowBlur: 18,
+  cardTheme: 'clean-nobox',
+  xPos: 50,
+  yPos: 54,
+  maxW: 52,
+  tilt: 0,
+  align: 'center',
+  uc: 'KAPITAL',
+  letterSpacing: 1
+};
+let XT = { jpTag: '', bgMediaData: '', bgMediaType: '' };
+
+const F = [
+  ['size', 'Ukuran Teks', 'range', 24, 140],
+  ['fw', 'Ketebalan Font (Weight)', 'select', [500, 600, 700, 800, 900]],
+  ['colorMode', 'Mode Warna Teks', 'select', ['solid', 'apple-aurora', 'tokyo-neon', 'sakura-sunset', 'cyber-mint', 'gold-cinema', 'crimson-stage']],
+  ['active', 'Warna Utama 1', 'color'],
+  ['active2', 'Warna Gradasi 2', 'color'],
+  ['next', 'Warna Baris 2 / Terjemahan', 'color'],
+  ['stroke', 'Warna Garis Tepi', 'color'],
+  ['sw', 'Tebal Garis Tepi (Outline)', 'range', 0, 8],
+  ['glowBlur', 'Bayangan Lembut (Soft Shadow)', 'range', 0, 40],
+  ['cardTheme', 'Gaya Latar / Kotak', 'select', ['clean-nobox', 'apple-glass-dark', 'apple-glass-light', 'tokyo-editorial', 'shibuya-neon', 'cinema-letterbox', 'pill-badge']],
+  ['align', 'Rata Teks', 'select', ['left', 'center', 'right']],
+  ['letterSpacing', 'Jarak Antar Huruf', 'range', -3, 18],
+  ['uc', 'Format Huruf', 'select', ['KAPITAL', 'normal']]
+];
+
+$('fs').innerHTML = F.map(([k, n, t, a, b]) =>
+  `<label>${n}` + (t === 'select'
+    ? `<select id="s_${k}">${a.map((o) => `<option>${esc(o)}</option>`).join('')}</select>`
+    : `<input id="s_${k}" type="${t}"${t === 'range' ? ` min="${a}" max="${b}"` : ''}>`) + '</label>'
+).join('');
+
+const ids = [
+  ...F.map((f) => f[0]),
+  'font', 'hideBeforeStart', 'showUpcoming',
+  'bgMode', 'bgColor1', 'bgGrad1', 'bgGrad2', 'bgAngle', 'bgDim', 'bgBlur',
+  'layoutMode', 'dynamicScale',
+  'animIn', 'durIn', 'stagger', 'animOut', 'durOut',
+  'xPos', 'yPos', 'maxW', 'tilt'
+];
+
+function style() {
+  const o = {};
+  ids.forEach((i) => {
+    const e = $('s_' + i);
+    if (!e) return;
+    if (e.type === 'checkbox') o[i] = e.checked;
+    else if (e.type === 'range' || i === 'fw') o[i] = +e.value;
+    else o[i] = e.value;
+  });
+  return { ...o, ...XT };
+}
+
+let D = {};
+try { D = JSON.parse(localStorage.ko10 || '{}'); } catch {}
+XT = (D && D.x) || XT;
+const savedS = (D && D.s) || defs;
+
+ids.forEach((i) => {
+  const e = $('s_' + i);
+  if (!e) return;
+  const val = savedS[i] ?? defs[i];
+  if (e.type === 'checkbox') e.checked = Boolean(val);
+  else e.value = val;
+});
+
+function updateBgUI() {
+  const m = $('s_bgMode').value;
+  $('bgSolidRow').style.display = m === 'solid' ? 'block' : 'none';
+  $('bgGradRow').style.display = m === 'gradient' ? 'block' : 'none';
+  $('bgMediaRow').style.display = (m === 'image' || m === 'video') ? 'block' : 'none';
+  $('bgMediaStatus').textContent = XT.bgMediaData ? ('Media terpasang (' + XT.bgMediaType + ')') : 'Belum ada file dipilih';
+}
+updateBgUI();
+
+function updateSliderLabels() {
+  $('s_durInV').textContent = (+$('s_durIn').value).toFixed(2) + 's';
+  $('s_staggerV').textContent = $('s_stagger').value + 'ms';
+  $('s_durOutV').textContent = (+$('s_durOut').value).toFixed(2) + 's';
+  $('s_xPosV').textContent = $('s_xPos').value + '%';
+  $('s_yPosV').textContent = $('s_yPos').value + '%';
+  $('s_maxWV').textContent = $('s_maxW').value + '%';
+  $('s_tiltV').textContent = $('s_tilt').value + '°';
+  $('s_bgAngleV').textContent = $('s_bgAngle').value + '°';
+  $('s_bgDimV').textContent = $('s_bgDim').value + '%';
+  $('s_bgBlurV').textContent = $('s_bgBlur').value + 'px';
+}
+updateSliderLabels();
+
+function syncFontPickerFromInput() {
+  const val = $('s_font').value;
+  const opts = [...$('fontPicker').options].map((o) => o.value);
+  if (opts.includes(val) && val !== 'custom') {
+    $('fontPicker').value = val;
+    $('customFontRow').style.display = 'none';
+  } else {
+    $('fontPicker').value = 'custom';
+    $('customFontRow').style.display = 'flex';
+  }
+}
+syncFontPickerFromInput();
+
+$('fontPicker').onchange = () => {
+  if ($('fontPicker').value === 'custom') {
+    $('customFontRow').style.display = 'flex';
+    $('s_font').focus();
+  } else {
+    $('customFontRow').style.display = 'none';
+    $('s_font').value = $('fontPicker').value;
+    markCustomPreset('Custom');
+    pushStyle();
+  }
+};
+
+function markCustomPreset(label) {
+  activePresetName = label || 'Custom';
+  $('activePresetBadge').textContent = activePresetName;
+  renderPresets();
+}
+
+const off = () => +$('ofs').value;
+const save = () => {
+  try {
+    const safeXT = { ...XT };
+    // Avoid exceeding localStorage 5MB quota if user uploaded a large video
+    if (safeXT.bgMediaData && safeXT.bgMediaData.length > 2000000) {
+      safeXT.bgMediaData = '';
+      safeXT.bgMediaType = '';
+    }
+    localStorage.ko10 = JSON.stringify({
+      s: style(),
+      x: safeXT,
+      presetName: activePresetName,
+      customPresets: CUSTOM_PS
+    });
+  } catch {}
+};
+const post = (o) => { if (typeof window.__applyOverlayState === 'function') window.__applyOverlayState(o); };
+function pushStyle() {
+  post({ style: style() });
+  save();
+}
+
+/* Custom Background Controls */
+$('s_bgMode').onchange = () => {
+  updateBgUI();
+  pushStyle();
+};
+$('s_bgColor1').addEventListener('input', () => {
+  if ($('s_bgMode').value !== 'solid') {
+    $('s_bgMode').value = 'solid';
+    updateBgUI();
+  }
+  pushStyle();
+});
+document.querySelectorAll('[data-bg-preset]').forEach((btn) => {
+  btn.onclick = () => {
+    $('s_bgColor1').value = btn.getAttribute('data-bg-preset');
+    if ($('s_bgMode').value !== 'solid') {
+      $('s_bgMode').value = 'solid';
+      updateBgUI();
+    }
+    pushStyle();
+  };
+});
+$('uploadBgBtn').onclick = () => $('bgMediaFile').click();
+$('bgMediaFile').onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const isVid = f.type.startsWith('video/');
+  if (f.size > 18 * 1024 * 1024) {
+    alert('Ukuran file maksimal 18 MB agar overlay tetap ringan.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    XT.bgMediaData = reader.result;
+    XT.bgMediaType = isVid ? 'video' : 'image';
+    $('s_bgMode').value = isVid ? 'video' : 'image';
+    updateBgUI();
+    pushStyle();
+  };
+  reader.readAsDataURL(f);
+  e.target.value = '';
+};
+$('clearBgMediaBtn').onclick = () => {
+  XT.bgMediaData = '';
+  XT.bgMediaType = '';
+  updateBgUI();
+  pushStyle();
+};
+
+/* Presets */
+const BUILTIN_PS = {
+  'MV Editorial Spread': {
+    swatch: 'linear-gradient(135deg,#ffffff,#d6d3d1)',
+    font: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+    size: 46, fw: 700, layoutMode: 'mv-spread', dynamicScale: 'uniform',
+    animIn: 'ppt-float-up', durIn: 0.75, stagger: 90, animOut: 'out-fade', durOut: 0.65,
+    colorMode: 'solid', active: '#ffffff', active2: '#e2e8f0', next: '#f1f5f9',
+    stroke: '#000000', sw: 0, glowBlur: 20, cardTheme: 'clean-nobox',
+    xPos: 50, yPos: 54, maxW: 52, tilt: 0, align: 'center', uc: 'KAPITAL', letterSpacing: 1, jpTag: ''
+  },
+  'MV Split Columns': {
+    swatch: 'linear-gradient(135deg,#fef9c3,#ffffff)',
+    font: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+    size: 44, fw: 700, layoutMode: 'mv-columns', dynamicScale: 'uniform',
+    animIn: 'ppt-blur-focus', durIn: 0.85, stagger: 110, animOut: 'out-blur', durOut: 0.70,
+    colorMode: 'solid', active: '#ffffff', active2: '#e2e8f0', next: '#f1f5f9',
+    stroke: '#000000', sw: 0, glowBlur: 22, cardTheme: 'clean-nobox',
+    xPos: 50, yPos: 54, maxW: 48, tilt: 0, align: 'left', uc: 'KAPITAL', letterSpacing: 1, jpTag: ''
+  },
+  'Non-Preset (Polos)': {
+    swatch: '#94a3b8',
+    font: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+    size: 52, fw: 700, layoutMode: 'flow', dynamicScale: 'uniform',
+    animIn: 'none', durIn: 0.3, stagger: 0, animOut: 'none', durOut: 0.3,
+    colorMode: 'solid', active: '#ffffff', active2: '#ffffff', next: '#e2e8f0',
+    stroke: '#000000', sw: 2, glowBlur: 10, cardTheme: 'clean-nobox',
+    xPos: 50, yPos: 82, maxW: 88, tilt: 0, align: 'center', uc: 'normal', letterSpacing: 0, jpTag: ''
+  },
+  'PPT Smooth Float': {
+    swatch: 'linear-gradient(135deg,#38bdf8,#ffffff)',
+    font: '"Plus Jakarta Sans", sans-serif',
+    size: 56, fw: 800, layoutMode: 'flow', dynamicScale: 'mv-hero',
+    animIn: 'ppt-float-up', durIn: 0.85, stagger: 75, animOut: 'out-float-up', durOut: 0.70,
+    colorMode: 'apple-aurora', active: '#ffffff', active2: '#38bdf8', next: '#fde047',
+    stroke: '#05070d', sw: 3, glowBlur: 16, cardTheme: 'clean-nobox',
+    xPos: 50, yPos: 80, maxW: 86, tilt: 0, align: 'center', uc: 'normal', letterSpacing: 0, jpTag: ''
+  },
+  'PPT Cinema Zoom': {
+    swatch: 'linear-gradient(135deg,#fde047,#f59e0b)',
+    font: '"Cinzel", serif',
+    size: 62, fw: 900, layoutMode: 'mv-spread', dynamicScale: 'uniform',
+    animIn: 'ppt-zoom-out', durIn: 1.05, stagger: 120, animOut: 'out-zoom-out', durOut: 0.85,
+    colorMode: 'gold-cinema', active: '#fef9c3', active2: '#f59e0b', next: '#ffffff',
+    stroke: '#090a0f', sw: 2, glowBlur: 24, cardTheme: 'clean-nobox',
+    xPos: 50, yPos: 50, maxW: 78, tilt: 0, align: 'center', uc: 'KAPITAL', letterSpacing: 4, jpTag: ''
+  },
+  'Apple Dynamic Island': {
+    swatch: 'linear-gradient(135deg,#ffffff,#60a5fa)',
+    font: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif',
+    size: 54, fw: 800, layoutMode: 'flow', dynamicScale: 'mv-spotlight',
+    animIn: 'ppt-bounce', durIn: 0.75, stagger: 50, animOut: 'out-zoom-out', durOut: 0.55,
+    colorMode: 'apple-aurora', active: '#ffffff', active2: '#60a5fa', next: '#fbbf24',
+    stroke: '#090a0f', sw: 0, glowBlur: 12, cardTheme: 'apple-glass-dark',
+    xPos: 50, yPos: 82, maxW: 82, tilt: 0, align: 'center', uc: 'normal', letterSpacing: 0, jpTag: 'LIVE // 字幕'
+  },
+  'Tokyo Shibuya Neon': {
+    swatch: 'linear-gradient(135deg,#ff2a85,#00f0ff)',
+    font: '"Dela Gothic One", "Noto Sans JP", sans-serif',
+    size: 58, fw: 900, layoutMode: 'flow', dynamicScale: 'mv-rhythmic',
+    animIn: 'ppt-fly-right', durIn: 0.65, stagger: 55, animOut: 'out-fly-left', durOut: 0.55,
+    colorMode: 'tokyo-neon', active: '#ff4d94', active2: '#00f0ff', next: '#fde047',
+    stroke: '#090014', sw: 4, glowBlur: 20, cardTheme: 'shibuya-neon',
+    xPos: 50, yPos: 80, maxW: 86, tilt: -2, align: 'center', uc: 'normal', letterSpacing: 0, jpTag: '渋谷 // ON AIR'
+  },
+  'Cinema Letterbox Bar': {
+    swatch: 'linear-gradient(135deg,#f8fafc,#f59e0b)',
+    font: '"Cormorant Garamond", serif',
+    size: 58, fw: 700, layoutMode: 'flow', dynamicScale: 'uniform',
+    animIn: 'ppt-fade', durIn: 0.95, stagger: 40, animOut: 'out-fade', durOut: 0.85,
+    colorMode: 'gold-cinema', active: '#fffbeb', active2: '#fbbf24', next: '#e2e8f0',
+    stroke: '#000000', sw: 0, glowBlur: 12, cardTheme: 'cinema-letterbox',
+    xPos: 50, yPos: 84, maxW: 94, tilt: 0, align: 'center', uc: 'normal', letterSpacing: 1, jpTag: ''
+  },
+  'MV Stacked Center': {
+    swatch: 'linear-gradient(135deg,#38bdf8,#f472b6)',
+    font: '"Plus Jakarta Sans", sans-serif',
+    size: 52, fw: 800, layoutMode: 'mv-stacked', dynamicScale: 'mv-hero',
+    animIn: 'ppt-float-up', durIn: 0.75, stagger: 80, animOut: 'out-float-up', durOut: 0.65,
+    colorMode: 'apple-aurora', active: '#ffffff', active2: '#38bdf8', next: '#e2e8f0',
+    stroke: '#000000', sw: 2, glowBlur: 18, cardTheme: 'clean-nobox',
+    xPos: 50, yPos: 54, maxW: 70, tilt: 0, align: 'center', uc: 'KAPITAL', letterSpacing: 1, jpTag: ''
+  },
+  'PPT Fly & Blur': {
+    swatch: 'linear-gradient(135deg,#60a5fa,#a855f7)',
+    font: '"Space Grotesk", sans-serif',
+    size: 54, fw: 700, layoutMode: 'flow', dynamicScale: 'mv-spotlight',
+    animIn: 'ppt-blur-focus', durIn: 0.85, stagger: 70, animOut: 'out-blur', durOut: 0.65,
+    colorMode: 'apple-aurora', active: '#f8fafc', active2: '#93c5fd', next: '#e2e8f0',
+    stroke: '#090a0f', sw: 2, glowBlur: 20, cardTheme: 'apple-glass-dark',
+    xPos: 50, yPos: 76, maxW: 82, tilt: -2, align: 'center', uc: 'normal', letterSpacing: 1, jpTag: ''
+  },
+  'Apple Frost Light': {
+    swatch: 'linear-gradient(135deg,#ffffff,#cbd5e1)',
+    font: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif',
+    size: 48, fw: 700, layoutMode: 'flow', dynamicScale: 'uniform',
+    animIn: 'ppt-fade', durIn: 0.65, stagger: 40, animOut: 'out-fade', durOut: 0.55,
+    colorMode: 'solid', active: '#0f172a', active2: '#334155', next: '#334155',
+    stroke: '#ffffff', sw: 0, glowBlur: 12, cardTheme: 'apple-glass-light',
+    xPos: 50, yPos: 82, maxW: 80, tilt: 0, align: 'center', uc: 'normal', letterSpacing: 0, jpTag: 'FROST // UI'
+  },
+  'Tokyo Editorial Box': {
+    swatch: 'linear-gradient(135deg,#f43f5e,#fbbf24)',
+    font: '"Noto Sans JP", "Inter", sans-serif',
+    size: 48, fw: 800, layoutMode: 'flow', dynamicScale: 'uniform',
+    animIn: 'ppt-fly-left', durIn: 0.7, stagger: 60, animOut: 'out-fly-right', durOut: 0.6,
+    colorMode: 'tokyo-neon', active: '#ffffff', active2: '#fda4af', next: '#fde047',
+    stroke: '#090a0f', sw: 2, glowBlur: 16, cardTheme: 'tokyo-editorial',
+    xPos: 50, yPos: 78, maxW: 82, tilt: 0, align: 'left', uc: 'normal', letterSpacing: 1, jpTag: '東京 // EDITORIAL'
+  },
+  'Cyberpunk Grid': {
+    swatch: 'linear-gradient(135deg,#22d3ee,#818cf8)',
+    font: '"Orbitron", sans-serif',
+    size: 46, fw: 800, layoutMode: 'mv-spread', dynamicScale: 'mv-rhythmic',
+    animIn: 'ppt-wipe-right', durIn: 0.7, stagger: 65, animOut: 'out-wipe', durOut: 0.6,
+    colorMode: 'cyber-mint', active: '#67e8f9', active2: '#818cf8', next: '#a5f3fc',
+    stroke: '#020617', sw: 2, glowBlur: 20, cardTheme: 'shibuya-neon',
+    xPos: 50, yPos: 78, maxW: 84, tilt: -2, align: 'center', uc: 'KAPITAL', letterSpacing: 2, jpTag: 'CYBER // 2077'
+  },
+  'Crimson Stage Impact': {
+    swatch: 'linear-gradient(135deg,#ef4444,#7f1d1d)',
+    font: '"Anton", sans-serif',
+    size: 58, fw: 900, layoutMode: 'flow', dynamicScale: 'mv-hero',
+    animIn: 'ppt-zoom-in', durIn: 0.7, stagger: 50, animOut: 'out-zoom-out', durOut: 0.55,
+    colorMode: 'crimson-stage', active: '#ffffff', active2: '#fca5a5', next: '#fecaca',
+    stroke: '#450a0a', sw: 3, glowBlur: 22, cardTheme: 'cinema-letterbox',
+    xPos: 50, yPos: 80, maxW: 88, tilt: -1, align: 'center', uc: 'KAPITAL', letterSpacing: 2, jpTag: ''
+  }
+};
+
+let CUSTOM_PS = (D && D.customPresets) || {};
+if (D && D.presetName) activePresetName = D.presetName;
+$('activePresetBadge').textContent = activePresetName;
+
+function applyPresetObj(name, p) {
+  if (!p) return;
+  activePresetName = name;
+  $('activePresetBadge').textContent = name;
+  XT.jpTag = p.jpTag || '';
+  ids.forEach((i) => {
+    // Keep user's background & visibility settings intact when switching text presets
+    if (i.startsWith('bg') || i === 'hideBeforeStart' || i === 'showUpcoming') return;
+    const e = $('s_' + i);
+    if (e && i in p) e.value = p[i];
+  });
+  updateSliderLabels();
+  syncFontPickerFromInput();
+  renderPresets();
+  pushStyle();
+}
+
+function renderPresets() {
+  const builtinHtml = Object.keys(BUILTIN_PS).map((k) => {
+    const isAct = activePresetName === k ? 'active-preset' : '';
+    return `<button type="button" class="${isAct}" data-bpreset="${esc(k)}"><span class="chip-l"><i class="swatch" style="background:${BUILTIN_PS[k].swatch}"></i><span>${esc(k)}</span></span></button>`;
+  }).join('');
+
+  const customHtml = Object.keys(CUSTOM_PS).map((k) => {
+    const isAct = activePresetName === k ? 'active-preset' : '';
+    return `<button type="button" class="${isAct}" data-cpreset="${esc(k)}"><span class="chip-l"><i class="swatch" style="background:${CUSTOM_PS[k].swatch || '#38bdf8'}"></i><span>${esc(k)}</span></span><span class="del-p" data-delpreset="${esc(k)}" title="Hapus preset">×</span></button>`;
+  }).join('');
+
+  $('ps').innerHTML = customHtml + builtinHtml;
+}
+
+$('ps').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-delpreset]');
+  if (del) {
+    e.stopPropagation();
+    const name = del.getAttribute('data-delpreset');
+    delete CUSTOM_PS[name];
+    if (activePresetName === name) {
+      activePresetName = 'Custom';
+      $('activePresetBadge').textContent = activePresetName;
+    }
+    renderPresets();
+    save();
+    return;
+  }
+  const cBtn = e.target.closest('button[data-cpreset]');
+  if (cBtn) { applyPresetObj(cBtn.getAttribute('data-cpreset'), CUSTOM_PS[cBtn.getAttribute('data-cpreset')]); return; }
+  const bBtn = e.target.closest('button[data-bpreset]');
+  if (bBtn) { applyPresetObj(bBtn.getAttribute('data-bpreset'), BUILTIN_PS[bBtn.getAttribute('data-bpreset')]); }
+});
+
+$('nonPresetBtn').onclick = () => applyPresetObj('Non-Preset (Polos)', BUILTIN_PS['Non-Preset (Polos)']);
+
+$('saveCustomPresetBtn').onclick = () => {
+  const name = prompt('Nama preset buatanmu sendiri:');
+  if (!name || !name.trim()) return;
+  const cleanName = name.trim();
+  const curS = style();
+  CUSTOM_PS[cleanName] = {
+    ...curS,
+    swatch: `linear-gradient(135deg,${curS.active},${curS.active2})`
+  };
+  activePresetName = cleanName;
+  $('activePresetBadge').textContent = cleanName;
+  renderPresets();
+  save();
+};
+
+ids.forEach((i) => {
+  const e = $('s_' + i);
+  if (!e) return;
+  const handler = () => {
+    updateSliderLabels();
+    if (!i.startsWith('bg') && i !== 'hideBeforeStart' && i !== 'showUpcoming') {
+      markCustomPreset('Custom');
+    }
+    pushStyle();
+  };
+  e.oninput = handler;
+  e.onchange = handler;
+});
+renderPresets();
+
+/* =========================================================================
+   FIXED & UPGRADED VOCAL REMOVER (STEREO PHASE CANCEL + MID-BAND NOTCH)
+   ========================================================================= */
+let ac = null, srcNode = null, splitter = null, invGain = null, mixNode = null, dryGain = null, wetGain = null, notch1 = null, notch2 = null, recDest = null;
+
+function ensureAudioGraph() {
+  if (ac) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  ac = new AudioCtx();
+  srcNode = ac.createMediaElementSource(au);
+
+  dryGain = ac.createGain();
+  wetGain = ac.createGain();
+
+  // Stereo Center Cancel Branch: (L - R) routed to both L and R
+  splitter = ac.createChannelSplitter(2);
+  const diffSum = ac.createGain();
+  invGain = ac.createGain();
+  invGain.gain.value = -1;
+  srcNode.connect(splitter);
+  splitter.connect(diffSum, 0);
+  splitter.connect(invGain, 1);
+  invGain.connect(diffSum);
+
+  // Mid-band vocal presence cut (for mono tracks or remaining vocal harmonics)
+  notch1 = ac.createBiquadFilter();
+  notch1.type = 'peaking';
+  notch1.frequency.value = 950;
+  notch1.Q.value = 0.9;
+  notch1.gain.value = -16;
+
+  notch2 = ac.createBiquadFilter();
+  notch2.type = 'peaking';
+  notch2.frequency.value = 2400;
+  notch2.Q.value = 1.1;
+  notch2.gain.value = -14;
+
+  // Dual-mono output merger so sound stays centered in both ears
+  const merger = ac.createChannelMerger(2);
+  diffSum.connect(merger, 0, 0);
+  diffSum.connect(merger, 0, 1);
+
+  // Wet signal chain
+  mixNode = ac.createGain();
+  merger.connect(mixNode);
+  mixNode.connect(wetGain);
+
+  // Also allow notch-only branch for mono tracks
+  srcNode.connect(notch1);
+  notch1.connect(notch2);
+
+  dryGain.gain.value = 1;
+  wetGain.gain.value = 0;
+
+  srcNode.connect(dryGain);
+  dryGain.connect(ac.destination);
+  wetGain.connect(ac.destination);
+
+  recDest = ac.createMediaStreamDestination();
+  dryGain.connect(recDest);
+  wetGain.connect(recDest);
+}
+
+function updateVocalRemover() {
+  const on = $('vc').checked;
+  const strength = (+$('vcStrength').value || 85) / 100;
+  const mode = $('vcMode').value;
+  $('vcStrengthV').textContent = Math.round(strength * 100) + '%';
+
+  if (!on) {
+    $('vcStatus').textContent = 'Mati';
+    $('vcStatus').style.color = 'var(--m)';
+    if (ac && dryGain && wetGain) {
+      dryGain.gain.setTargetAtTime(1, ac.currentTime, 0.02);
+      wetGain.gain.setTargetAtTime(0, ac.currentTime, 0.02);
+    }
+    return;
+  }
+
+  ensureAudioGraph();
+  if (ac.state === 'suspended') ac.resume();
+
+  $('vcStatus').textContent = 'Aktif (' + Math.round(strength * 100) + '%)';
+  $('vcStatus').style.color = 'var(--ok)';
+
+  // Reconfigure wet branch based on chosen mode
+  try { mixNode.disconnect(); } catch {}
+  try { notch2.disconnect(); } catch {}
+
+  if (mode === 'center') {
+    // Pure L - R phase cancellation
+    mixNode.connect(wetGain);
+    dryGain.gain.setTargetAtTime(1 - strength, ac.currentTime, 0.02);
+    wetGain.gain.setTargetAtTime(strength * 1.15, ac.currentTime, 0.02);
+  } else if (mode === 'band') {
+    // Pure mid-band vocal frequency cut (works on mono audio)
+    notch1.gain.value = -22 * strength;
+    notch2.gain.value = -18 * strength;
+    notch2.connect(wetGain);
+    dryGain.gain.setTargetAtTime(1 - strength, ac.currentTime, 0.02);
+    wetGain.gain.setTargetAtTime(1, ac.currentTime, 0.02);
+  } else {
+    // Hybrid: Stereo phase cancel + subtle vocal band cut
+    notch1.gain.value = -10 * strength;
+    notch2.gain.value = -8 * strength;
+    mixNode.connect(notch1);
+    notch2.connect(wetGain);
+    dryGain.gain.setTargetAtTime(1 - strength * 0.92, ac.currentTime, 0.02);
+    wetGain.gain.setTargetAtTime(strength * 1.15, ac.currentTime, 0.02);
+  }
+}
+
+$('vc').onchange = updateVocalRemover;
+$('vcStrength').oninput = updateVocalRemover;
+$('vcMode').onchange = updateVocalRemover;
+
+/* =========================================================================
+   BUILT-IN SCREEN + AUDIO STUDIO RECORDER
+   ========================================================================= */
+let mediaRec = null, recChunks = [], recInterval = null, recStartMs = 0, recStreams = [];
+
+function fmtRecTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function stopStudioRecording() {
+  if (mediaRec && mediaRec.state !== 'inactive') {
+    mediaRec.stop();
+  }
+  clearInterval(recInterval);
+  recStreams.forEach((st) => st.getTracks().forEach((t) => t.stop()));
+  recStreams = [];
+  $('recStartBtn').disabled = false;
+  $('recStartBtn').classList.remove('recording');
+  $('recStartBtn').innerHTML = '&#9679; Mulai Rekam Video';
+  $('recStopBtn').disabled = true;
+  $('recState').textContent = 'Selesai';
+  $('recDot').className = 'dot live';
+}
+
+$('recStartBtn').onclick = async () => {
+  try {
+    $('recDownloadArea').style.display = 'none';
+    const audioPref = $('recAudioSrc').value;
+    const captureTabAudio = audioPref === 'tab';
+
+    // Capture screen/tab/window (user selects current tab or fullscreen overlay window)
+    const displayStream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 60 },
+      audio: captureTabAudio,
+      preferCurrentTab: true
+    });
+    recStreams.push(displayStream);
+
+    const mixCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const mixedDest = mixCtx.createMediaStreamDestination();
+    let hasAudio = false;
+
+    // 1. Tab audio if requested
+    if (captureTabAudio && displayStream.getAudioTracks().length) {
+      const tabSrc = mixCtx.createMediaStreamSource(new MediaStream(displayStream.getAudioTracks()));
+      tabSrc.connect(mixedDest);
+      hasAudio = true;
+    }
+
+    // 2. Local music audio if requested
+    if (audioPref === 'music' || audioPref === 'music+mic') {
+      ensureAudioGraph();
+      if (ac.state === 'suspended') await ac.resume();
+      if (recDest && recDest.stream.getAudioTracks().length) {
+        const musicSrc = mixCtx.createMediaStreamSource(recDest.stream);
+        musicSrc.connect(mixedDest);
+        hasAudio = true;
+      }
+    }
+
+    // 3. Microphone audio if requested
+    if (audioPref === 'mic' || audioPref === 'music+mic') {
+      try {
+        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recStreams.push(micStream);
+        const micSrc = mixCtx.createMediaStreamSource(micStream);
+        micSrc.connect(mixedDest);
+        hasAudio = true;
+      } catch {
+        alert('Izin mikrofon ditolak, rekaman lanjut tanpa suara mikrofon.');
+      }
+    }
+
+    const finalTracks = [...displayStream.getVideoTracks()];
+    if (hasAudio) finalTracks.push(...mixedDest.stream.getAudioTracks());
+    const combinedStream = new MediaStream(finalTracks);
+
+    const mimeCandidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm'
+    ];
+    const mime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+
+    recChunks = [];
+    mediaRec = mime ? new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 12000000 }) : new MediaRecorder(combinedStream, { videoBitsPerSecond: 12000000 });
+
+    mediaRec.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+    };
+
+    mediaRec.onstop = () => {
+      const blob = new Blob(recChunks, { type: mime || ('video/' + ext) });
+      const url = URL.createObjectURL(blob);
+      const fname = `Overlay-Edit-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`;
+      $('recDownloadArea').style.display = 'block';
+      $('recDownloadArea').innerHTML = `
+        <div class="row" style="justify-content:space-between;background:var(--c);padding:8px 10px;border-radius:8px;border:1px solid var(--ok)">
+          <span style="font-weight:700;color:var(--ok)">Video siap (${(blob.size / (1024 * 1024)).toFixed(1)} MB)</span>
+          <a href="${url}" download="${fname}" class="p sm" style="text-decoration:none;background:var(--btn);color:var(--btn-t);padding:5px 12px;border-radius:8px;font-weight:700">Unduh Video</a>
+        </div>`;
+      try { mixCtx.close(); } catch {}
+    };
+
+    displayStream.getVideoTracks()[0].onended = stopStudioRecording;
+
+    mediaRec.start(500);
+    recStartMs = Date.now();
+    $('recStartBtn').disabled = true;
+    $('recStartBtn').classList.add('recording');
+    $('recStartBtn').textContent = 'Merekam...';
+    $('recStopBtn').disabled = false;
+    $('recState').textContent = 'Sedang Merekam';
+    $('recDot').className = 'dot err';
+
+    recInterval = setInterval(() => {
+      $('recTimer').textContent = fmtRecTime((Date.now() - recStartMs) / 1000);
+    }, 300);
+  } catch (err) {
+    $('recState').textContent = 'Dibatalkan';
+  }
+};
+
+$('recStopBtn').onclick = stopStudioRecording;
+
+/* Auto Transcribe + Auto Translate (ANTI-KEDIP) */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, sttActive = false, sttWords = [], sttInterim = '', sttTranslated = '';
+let sttFadeTimer = null, sttClearTimer = null, trTimer = null, lastTrSource = '', liveSeq = 0, cardVisible = false;
+
+function setSttStatus(status, cls) {
+  $('sttState').textContent = status;
+  $('sttDot').className = 'dot' + (cls ? ' ' + cls : '');
+}
+
+function getCombinedSpeechText() {
+  const minW = Math.max(1, +$('sttMin').value || 1);
+  const maxW = Math.max(minW, +$('sttMax').value || 8);
+  const finalStr = sttWords.slice(-maxW).join(' ').trim();
+  const interimStr = sttInterim.trim();
+  const full = (finalStr + (interimStr ? ' ' + interimStr : '')).trim();
+  const wordCount = full ? full.split(/\s+/).filter(Boolean).length : 0;
+  return { finalStr, interimStr, full, wordCount, minW };
+}
+
+function hideLiveCaptionSmoothly() {
+  const { finalStr, interimStr } = getCombinedSpeechText();
+  if (!finalStr && !interimStr && !sttTranslated) return;
+
+  cardVisible = false;
+  const outDurationMs = Math.max(200, (+$('s_durOut').value || 0.65) * 1000 + 80);
+
+  if (MODE === 'transcribe') {
+    post({
+      mode: 'transcribe',
+      liveText: {
+        final: finalStr,
+        interim: interimStr,
+        translated: $('trLang').value === 'off' ? '' : sttTranslated,
+        seq: liveSeq,
+        leaving: true
+      }
+    });
+  }
+
+  clearTimeout(sttClearTimer);
+  sttClearTimer = setTimeout(() => {
+    sttWords = [];
+    sttInterim = '';
+    sttTranslated = '';
+    lastTrSource = '';
+    $('sttFinal').textContent = '';
+    $('sttInterim').textContent = '';
+    $('sttTrans').textContent = '';
+    if (MODE === 'transcribe') {
+      post({
+        mode: 'transcribe',
+        liveText: { final: '', interim: '', translated: '', seq: ++liveSeq, leaving: false }
+      });
+    }
+  }, outDurationMs);
+}
+
+function pushLiveCaption(overrideTranslated) {
+  if (overrideTranslated !== undefined) sttTranslated = overrideTranslated;
+
+  const { finalStr, interimStr, wordCount, minW } = getCombinedSpeechText();
+  $('sttFinal').textContent = finalStr;
+  $('sttInterim').textContent = interimStr;
+  $('sttTrans').textContent = sttTranslated ? 'Terjemahan: ' + sttTranslated : '';
+
+  clearTimeout(sttFadeTimer);
+  clearTimeout(sttClearTimer);
+
+  if (wordCount >= minW) {
+    if (!cardVisible) {
+      liveSeq++;
+      cardVisible = true;
+    }
+    if (MODE === 'transcribe') {
+      post({
+        mode: 'transcribe',
+        liveText: {
+          final: finalStr,
+          interim: interimStr,
+          translated: $('trLang').value === 'off' ? '' : sttTranslated,
+          seq: liveSeq,
+          leaving: false
+        }
+      });
+    }
+    const inDurMs = (+$('s_durIn').value || 0.75) * 1000;
+    const stayMs = Math.max(900, (+$('sttHide').value || 2.5) * 1000);
+    sttFadeTimer = setTimeout(hideLiveCaptionSmoothly, inDurMs + stayMs);
+  } else if (MODE === 'transcribe') {
+    cardVisible = false;
+    post({
+      mode: 'transcribe',
+      liveText: { final: '', interim: '', translated: '', seq: liveSeq, leaving: false }
+    });
+  }
+}
+
+function scheduleTranslate(textToTranslate) {
+  const targetLang = $('trLang').value;
+  if (targetLang === 'off' || !textToTranslate) {
+    sttTranslated = '';
+    lastTrSource = '';
+    pushLiveCaption('');
+    return;
+  }
+  if (textToTranslate === lastTrSource) return;
+
+  clearTimeout(trTimer);
+  trTimer = setTimeout(async () => {
+    const srcNow = getCombinedSpeechText().full;
+    if (!srcNow || srcNow === lastTrSource) return;
+    lastTrSource = srcNow;
+    try {
+      const sl = $('sttLang').value || 'id-ID';
+      const tl = $('trLang').value;
+      const slClean = (sl || 'auto').split('-')[0].toLowerCase();
+      const tlClean = (tl || 'en').split('-')[0].toLowerCase();
+      const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(slClean)}&tl=${encodeURIComponent(tlClean)}&dt=t&q=${encodeURIComponent(srcNow)}`);
+      const rawTr = await r.json();
+      const translated = Array.isArray(rawTr) && Array.isArray(rawTr[0]) ? rawTr[0].map((seg) => (Array.isArray(seg) ? seg[0] : '')).join('').trim() : '';
+      if (translated) {
+        pushLiveCaption(translated);
+      }
+    } catch {}
+  }, 120);
+}
+
+function startTranscribe() {
+  MODE = 'transcribe';
+  post({ mode: 'transcribe' });
+  if (!SpeechRec) {
+    $('sttOn').checked = false;
+    setSttStatus('Browser tidak mendukung mic (pakai Chrome/Edge)', 'err');
+    return;
+  }
+  sttActive = true;
+
+  if (!rec) {
+    rec = new SpeechRec();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => setSttStatus('Mendengarkan (Live)', 'live');
+
+    rec.onresult = (event) => {
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        const txt = (res[0] && res[0].transcript ? res[0].transcript : '').trim();
+        if (!txt) continue;
+        if (res.isFinal) {
+          sttWords.push(...txt.split(/\s+/));
+          if (sttWords.length > 60) sttWords = sttWords.slice(-60);
+        } else {
+          interim += (interim ? ' ' : '') + txt;
+        }
+      }
+      sttInterim = interim;
+      pushLiveCaption(undefined);
+      scheduleTranslate(getCombinedSpeechText().full);
+    };
+
+    rec.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        sttActive = false;
+        $('sttOn').checked = false;
+        setSttStatus('Izin mic diblokir browser', 'err');
+        return;
+      }
+      setSttStatus('Mic: ' + e.error, 'err');
+    };
+
+    rec.onend = () => {
+      if (sttActive) {
+        try { rec.start(); } catch {}
+      } else {
+        setSttStatus('Mati', '');
+      }
+    };
+  }
+
+  rec.lang = $('sttLang').value || 'id-ID';
+  try {
+    rec.start();
+  } catch {}
+}
+
+function stopTranscribe() {
+  sttActive = false;
+  cardVisible = false;
+  MODE = 'karaoke';
+  clearTimeout(sttFadeTimer);
+  clearTimeout(sttClearTimer);
+  if (rec) {
+    try { rec.stop(); } catch {}
+  }
+  setSttStatus('Mati', '');
+  post({ mode: 'karaoke' });
+  push();
+}
+
+$('sttOn').onchange = () => {
+  if ($('sttOn').checked) startTranscribe();
+  else stopTranscribe();
+};
+$('sttLang').onchange = () => {
+  if (sttActive && rec) {
+    rec.lang = $('sttLang').value;
+    try { rec.stop(); } catch {}
+  }
+};
+$('trLang').onchange = () => {
+  lastTrSource = '';
+  scheduleTranslate(getCombinedSpeechText().full);
+};
+$('sttMin').oninput = () => {
+  $('sttMinV').textContent = $('sttMin').value;
+  if (+$('sttMax').value < +$('sttMin').value) {
+    $('sttMax').value = $('sttMin').value;
+    $('sttMaxV').textContent = $('sttMax').value;
+  }
+  pushLiveCaption(undefined);
+};
+$('sttMax').oninput = () => {
+  $('sttMaxV').textContent = $('sttMax').value;
+  pushLiveCaption(undefined);
+  scheduleTranslate(getCombinedSpeechText().full);
+};
+$('sttHide').oninput = () => {
+  $('sttHideV').textContent = (+$('sttHide').value).toFixed(1) + 's';
+};
+$('sttClear').onclick = () => {
+  clearTimeout(sttFadeTimer);
+  clearTimeout(sttClearTimer);
+  cardVisible = false;
+  sttWords = [];
+  sttInterim = '';
+  sttTranslated = '';
+  lastTrSource = '';
+  pushLiveCaption('');
+};
+
+let demoIdx = 0;
+function runTransitionDemo() {
+  MODE = 'transcribe';
+  cardVisible = false;
+  const samples = [
+    ['LET', 'THIS', 'GO'],
+    ['MY', 'AND', 'HEART', 'SOUL'],
+    ['FEEL', 'THE', 'NIGHT', 'FADE'],
+    ['WE', 'ARE', 'ALIVE']
+  ];
+  const pickSample = samples[demoIdx % samples.length];
+  demoIdx++;
+  sttWords = pickSample;
+  sttInterim = '';
+  lastTrSource = '';
+  pushLiveCaption('');
+}
+$('sttTestBtn').onclick = runTransitionDemo;
+$('pvTestBtn').onclick = runTransitionDemo;
+
+/* YouTube IFrame Player */
+const Q = [];
+let cur = -1, chain = Promise.resolve();
+let YTP = null, YTReady = false, pendingYT = null;
+const isYT = () => Boolean(Q[cur] && Q[cur].ytId);
+
+function extractVideoIdFromUrl(input) {
+  const s = String(input || '').trim();
+  const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  return '';
+}
+
+function loadYouTubeAPI() {
+  if (window.YT && window.YT.Player) {
+    initYTPlayer();
+    return;
+  }
+  if (document.getElementById('yt-api-script')) return;
+  const tag = document.createElement('script');
+  tag.id = 'yt-api-script';
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+}
+
+window.onYouTubeIframeAPIReady = function () {
+  initYTPlayer();
+};
+
+function initYTPlayer() {
+  if (YTP || !window.YT || !window.YT.Player) return;
+  YTP = new YT.Player('ytPlayer', {
+    width: '100%',
+    height: '100%',
+    playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+    events: {
+      onReady: () => {
+        YTReady = true;
+        if (pendingYT) {
+          const id = pendingYT;
+          pendingYT = null;
+          YTP.loadVideoById(id);
+        }
+      },
+      onStateChange: (ev) => {
+        if (ev.data === YT.PlayerState.ENDED) {
+          if (cur + 1 < Q.length) play(cur + 1);
+          else send(false, measure().pos, 1);
+        } else {
+          tick(true);
+        }
+      },
+      onError: (ev) => {
+        $('ls').textContent = `Video YouTube tidak bisa diputar (kode ${ev.data}). Pilih hasil lain atau file lokal.`;
+      }
+    }
+  });
+}
+
+function playYTId(videoId) {
+  $('ytWrap').style.display = 'block';
+  au.style.display = 'none';
+  au.pause();
+  loadYouTubeAPI();
+  if (YTReady && YTP && typeof YTP.loadVideoById === 'function') {
+    YTP.loadVideoById(videoId);
+  } else {
+    pendingYT = videoId;
+  }
+}
+
+function pauseYT() {
+  try {
+    if (YTP && typeof YTP.pauseVideo === 'function') YTP.pauseVideo();
+  } catch {}
+}
+
+function measure() {
+  const it = Q[cur];
+  if (isYT() && YTReady && YTP && typeof YTP.getCurrentTime === 'function') {
+    const d = (typeof YTP.getDuration === 'function' ? YTP.getDuration() : 0) || 0;
+    const ad = d > 0 && d < 25;
+    if (!ad && d > 0 && it && it.dur !== d) {
+      it.dur = d;
+      if (it.cands.length && !it.manual) {
+        const o = it.ci;
+        pick(it);
+        if (o !== it.ci) show();
+      }
+    }
+    const st = typeof YTP.getPlayerState === 'function' ? YTP.getPlayerState() : -1;
+    const rate = (typeof YTP.getPlaybackRate === 'function' ? YTP.getPlaybackRate() : 1) || 1;
+    return {
+      playing: st === 1 && !ad,
+      pos: ad ? 0 : (YTP.getCurrentTime() || 0),
+      rate
+    };
+  }
+  return {
+    playing: !au.paused && au.readyState >= 2,
+    pos: au.currentTime || 0,
+    rate: au.playbackRate || 1
+  };
+}
+
+/* PRECISION ZERO-DRIFT CLOCK ENGINE */
+let CK = { playing: false, pos: 0, rate: 1, at: 0, sent: 0 };
+const lpos = () => CK.playing ? CK.pos + (Date.now() - CK.at) / 1000 * CK.rate : CK.pos;
+
+function send(playing, pos, rate) {
+  const n = Date.now();
+  CK = { playing, pos, rate, at: n, sent: n };
+  post({ clock: { playing, pos, rate, offset: off() } });
+}
+
+function tick(force) {
+  const m = measure();
+  const now = Date.now();
+
+  const effPos = Math.max(0, m.pos + off());
+  const mins = Math.floor(effPos / 60);
+  const secs = (effPos % 60).toFixed(1).padStart(4, '0');
+  $('timeDbg').textContent = `${String(mins).padStart(2, '0')}:${secs}`;
+
+  if (MODE === 'transcribe') return;
+
+  if (!m.playing) {
+    if (force || CK.playing || Math.abs(m.pos - CK.pos) > 0.04 || now - CK.sent > 1500) {
+      send(false, m.pos, m.rate);
+    }
+    return;
+  }
+
+  const predicted = lpos();
+  const drift = Math.abs(m.pos - predicted);
+  if (force || !CK.playing || CK.rate !== m.rate || drift > 0.08 || now - CK.sent > 600) {
+    send(true, m.pos, m.rate);
+  }
+}
+
+const push = () => tick(true);
+['play', 'pause', 'seeked', 'ratechange', 'playing', 'waiting', 'loadedmetadata'].forEach((ev) =>
+  au.addEventListener(ev, () => {
+    if (ev === 'play' || ev === 'playing') {
+      if (ac && ac.state === 'suspended') ac.resume();
+    }
+    tick(true);
+  })
+);
+setInterval(() => tick(false), 80);
+
+const showOff = () => {
+  const v = off();
+  $('ov').textContent = (v > 0 ? '+' : '') + v.toFixed(2) + 's';
+};
+$('ofs').oninput = () => {
+  showOff();
+  if (Q[cur]) try { localStorage['of:' + Q[cur].name] = off(); } catch {}
+  push();
+};
+showOff();
+const setOff = (v) => {
+  const clamped = Math.max(-20, Math.min(20, +v));
+  $('ofs').value = clamped.toFixed(2);
+  $('ofs').oninput();
+};
+$('oFastBig').onclick = () => setOff(off() + 0.5);
+$('o1').onclick = () => setOff(off() + 0.1);
+$('o2').onclick = () => setOff(off() - 0.1);
+$('oSlowBig').onclick = () => setOff(off() - 0.5);
+$('oReset').onclick = () => setOff(0);
+$('o3').onclick = () => {
+  if (!LY.length) return;
+  const m = measure();
+  setOff(LY[0].t - m.pos);
+};
+
+/* Clean Line-Only Lyrics Parser */
+const toS = (s) => {
+  const m = String(s || '').match(/(\d+):(\d+)(?:[.:](\d+))?/);
+  if (!m) return 0;
+  return +m[1] * 60 + +m[2] + (m[3] ? +('0.' + m[3]) : 0);
+};
+
+function parse(txt) {
+  const raw = [];
+  txt.split(/\r?\n/).forEach((l) => {
+    const m = l.match(/^\s*((?:\[\d+:\d+(?:[.:]\d+)?\])+)(.*)$/);
+    if (!m) return;
+    const cleanLine = m[2].replace(/<\d+:\d+(?:[.:]\d+)?>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!cleanLine) return;
+    [...m[1].matchAll(/\[(\d+:\d+(?:[.:]\d+)?)\]/g)].forEach((x) => raw.push({ t: toS(x[1]), text: cleanLine }));
+  });
+  raw.sort((a, b) => a.t - b.t);
+  return raw.map((r, i) => {
+    const nx = raw[i + 1];
+    const e = nx ? Math.max(r.t + 0.35, nx.t - 0.05) : r.t + 5;
+    return { t: r.t, e, text: r.text };
+  });
+}
+
+let TC = 0;
+const sendLy = () => post({ lyrics: LY });
+
+function applyLy(force) {
+  const k = Q[cur] && 'ly10:' + Q[cur].name;
+  if (force && k) try { localStorage.removeItem(k); } catch {}
+  let sv = null;
+  try { sv = !force && k && JSON.parse(localStorage[k]); } catch {}
+  const L = LY = (Array.isArray(sv) ? sv : parse($('ly').value));
+  sendLy();
+  TC = 0;
+  showTC();
+  $('ls').textContent = sv
+    ? 'Memakai sinkron tersimpan'
+    : L.length
+      ? L.length + ' baris lirik aktif'
+      : (Q[cur] && Q[cur].st === 'cari' ? 'Mencari lirik...' : 'Lirik belum ada. Coba kolom Cari lirik atau Edit lirik manual.');
+}
+
+$('ap').onclick = () => applyLy(true);
+$('st').onclick = () => {
+  const L = $('ly').value.split('\n');
+  const i = L.findIndex((l) => l.trim() && !/^\s*\[\d+:\d+/.test(l));
+  if (i < 0) return;
+  const s = measure().pos;
+  L[i] = `[${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(2).padStart(5, '0')}]` + L[i].trim();
+  $('ly').value = L.join('\n');
+  applyLy(true);
+};
+
+function showTC() {
+  const l = LY[TC];
+  $('tn').textContent = l ? `${TC + 1}/${LY.length}: ${l.text}` : (LY.length ? 'Selesai' : '-');
+}
+function tap() {
+  const l = LY[TC];
+  if (!l) return;
+  const m = measure();
+  const d = (m.pos + off()) - l.t;
+  for (let i = TC; i < LY.length; i++) {
+    LY[i].t += d;
+    LY[i].e += d;
+  }
+  TC++;
+  sendLy();
+  if (Q[cur]) try { localStorage['ly10:' + Q[cur].name] = JSON.stringify(LY); } catch {}
+  showTC();
+  $('ls').textContent = 'Sinkron tersimpan untuk lagu ini';
+}
+$('tp').onclick = tap;
+$('tk').onclick = () => { if (TC < LY.length) TC++; showTC(); };
+$('tb').onclick = () => { if (TC > 0) TC--; showTC(); };
+$('tr').onclick = () => applyLy(true);
+
+/* Playlist & Lyrics */
+const base = (n) => n.replace(/\.[^.]+$/, '');
+const clean = (n) => n
+  .replace(/\[[^\]]*\]|\([^)]*\)|\b(official|lyrics?|lirik|karaoke|instrumental|video|audio|mv|hd|4k)\b/gi, '')
+  .replace(/[_]+/g, ' ')
+  .replace(/^\s*\d+[.\-\s]+(?=\D)/, '')
+  .replace(/\s+/g, ' ')
+  .trim();
+const mmss = (s) => s ? Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : '';
+
+function draw() {
+  $('q').innerHTML = Q.map((it, i) =>
+    `<li class="${i === cur ? 'on' : ''}" data-q-idx="${i}"><span>${esc(it.name)}${it.ytId ? ' <small>[YT]</small>' : ''}</span><small>${it.st === 'ok' ? 'lirik ada' : it.st === 'cari' ? 'mencari...' : 'tanpa lirik'}</small></li>`
+  ).join('');
+}
+
+$('q').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-q-idx]');
+  if (li) play(+li.getAttribute('data-q-idx'));
+});
+
+function pick(it) {
+  if (!it.cands.length) return;
+  if (!it.manual && it.dur) {
+    it.ci = it.cands.map((c, i) => [Math.abs((c.duration || 0) - it.dur), i]).sort((a, b) => a[0] - b[0])[0][1];
+  } else if (it.ci < 0) {
+    it.ci = 0;
+  }
+  it.lrc = it.cands[it.ci].synced;
+  it.st = 'ok';
+}
+
+function cands() {
+  const it = Q[cur];
+  $('cs').innerHTML = it && it.cands.length
+    ? it.cands.map((c, i) => `<option value="${i}"${i === it.ci ? ' selected' : ''}>${esc(c.artistName)} - ${esc(c.trackName)} (${mmss(c.duration)})</option>`).join('')
+    : '<option>-</option>';
+}
+
+function show() {
+  const it = Q[cur];
+  if (!it) return;
+  $('ly').value = it.lrc || '';
+  cands();
+  applyLy(false);
+  draw();
+}
+
+function find(it, q) {
+  return chain = chain.then(async () => {
+    if (q) try { localStorage.removeItem('ly10:' + it.name); } catch {}
+    it.st = 'cari';
+    draw();
+    try {
+      const query = (q || clean(it.name) || it.name).replace(/\s+-\s+/g, ' ');
+      const r = await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(query));
+      const j = await r.json();
+      it.cands = (Array.isArray(j) ? j : []).filter((x) => x.syncedLyrics).slice(0, 8).map((x) => ({
+        trackName: x.trackName,
+        artistName: x.artistName,
+        duration: x.duration,
+        synced: x.syncedLyrics
+      }));
+      it.ci = -1;
+      pick(it);
+    } catch {}
+    if (!it.lrc) it.st = 'none';
+    draw();
+    if (it === Q[cur]) show();
+  });
+}
+
+function play(i) {
+  if (i < 0 || i >= Q.length) return;
+  if (sttActive) {
+    $('sttOn').checked = false;
+    stopTranscribe();
+  }
+  MODE = 'karaoke';
+  cur = i;
+  const it = Q[i];
+  let savedOf = 0;
+  try { savedOf = +localStorage['of:' + it.name] || 0; } catch {}
+  $('ofs').value = savedOf;
+  showOff();
+  $('np').textContent = it.name;
+  const cleanQuery = clean(it.name).replace(/\s+-\s+/g, ' ');
+  $('qs').value = cleanQuery;
+  post({ mode: 'karaoke', title: it.name });
+
+  if (it.ytId) {
+    playYTId(it.ytId);
+  } else {
+    pauseYT();
+    $('ytWrap').style.display = 'none';
+    au.style.display = 'block';
+    au.src = it.url;
+    if ($('vc').checked) updateVocalRemover();
+    au.play().catch(() => {});
+  }
+
+  if (!it.lrc && it.st !== 'cari') find(it, cleanQuery);
+  show();
+  push();
+}
+
+au.addEventListener('loadedmetadata', () => {
+  const it = Q[cur];
+  if (!it || it.ytId) return;
+  it.dur = au.duration;
+  if (it.cands.length && !it.manual) {
+    const o = it.ci;
+    pick(it);
+    if (o !== it.ci) show();
+  }
+});
+au.addEventListener('ended', () => { if (cur + 1 < Q.length) play(cur + 1); });
+
+$('pr').onclick = () => { if (cur > 0) play(cur - 1); };
+$('nx').onclick = () => { if (cur + 1 < Q.length) play(cur + 1); };
+$('cs').onchange = () => {
+  const it = Q[cur];
+  if (!it || !it.cands[+$('cs').value]) return;
+  try { localStorage.removeItem('ly10:' + it.name); } catch {}
+  it.ci = +$('cs').value;
+  it.manual = 1;
+  it.lrc = it.cands[it.ci].synced;
+  show();
+};
+
+/* YouTube Search + Direct URL */
+let YTR = [];
+async function runYTsearch() {
+  const q = $('ytq').value.trim();
+  if (!q) {
+    $('ytStatus').textContent = 'Ketik judul lagu atau tempel link YouTube dulu.';
+    return;
+  }
+  const directId = extractVideoIdFromUrl(q);
+  if (directId) {
+    $('ytStatus').textContent = 'Memutar langsung dari link YouTube (' + directId + ')...';
+    const item = { name: 'YouTube (' + directId + ')', ytId: directId, dur: 0, cands: [], ci: -1, lrc: '', st: 'none' };
+    Q.push(item);
+    draw();
+    play(Q.length - 1);
+    return;
+  }
+  $('ytStatus').textContent = 'Mencari di YouTube...';
+  $('yr').innerHTML = '';
+  try {
+    let got = [];
+    try {
+      const r = await fetch('/yt-search?q=' + encodeURIComponent(q));
+      if (r.ok) got = await r.json();
+    } catch {}
+    YTR = got;
+    if (!Array.isArray(YTR) || !YTR.length) {
+      $('ytStatus').textContent = 'Tidak ada hasil ditemukan. Coba kata kunci lain atau tempel link YouTube langsung.';
+      return;
+    }
+    $('ytStatus').textContent = `${YTR.length} video ditemukan:`;
+    $('yr').innerHTML = YTR.map((v, idx) =>
+      `<li>
+        <div class="yt-meta">
+          <img src="${esc(v.thumbnail)}" alt="">
+          <div class="yt-txt">
+            <div class="yt-t" title="${esc(v.title)}">${esc(v.title)}</div>
+            <small>${esc(v.channel || 'YouTube')}${v.durationText ? ' • ' + esc(v.durationText) : ''}</small>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="p sm" data-yt-play="${idx}">Putar</button>
+          <button type="button" class="sm" data-yt-add="${idx}">+ Antrean</button>
+        </div>
+      </li>`
+    ).join('');
+  } catch {
+    $('ytStatus').textContent = 'Gagal mencari ke YouTube. Cek koneksi internet atau tempel link YouTube langsung.';
+  }
+}
+
+function makeYTItem(v) {
+  return {
+    name: v.title,
+    ytId: v.videoId,
+    dur: v.duration || 0,
+    cands: [],
+    ci: -1,
+    lrc: '',
+    st: 'none'
+  };
+}
+
+function playYTResult(idx) {
+  const v = YTR[idx];
+  if (!v) return;
+  const item = makeYTItem(v);
+  Q.push(item);
+  const targetIdx = Q.length - 1;
+  draw();
+  play(targetIdx);
+}
+
+function queueYTResult(idx) {
+  const v = YTR[idx];
+  if (!v) return;
+  const item = makeYTItem(v);
+  Q.push(item);
+  draw();
+  find(item, clean(item.name));
+  if (cur < 0) play(0);
+}
+
+$('yr').addEventListener('click', (e) => {
+  const pBtn = e.target.closest('button[data-yt-play]');
+  if (pBtn) { playYTResult(+pBtn.getAttribute('data-yt-play')); return; }
+  const aBtn = e.target.closest('button[data-yt-add]');
+  if (aBtn) { queueYTResult(+aBtn.getAttribute('data-yt-add')); }
+});
+
+$('ytb').onclick = runYTsearch;
+$('ytq').addEventListener('keydown', (e) => { if (e.key === 'Enter') runYTsearch(); });
+
+function siteQ() { return ($('qs').value || (Q[cur] ? Q[cur].name : '')).trim(); }
+function openSite(k) {
+  const q = siteQ();
+  if (!q) { $('ls').textContent = 'Isi nama lagu dulu di kolom Cari lirik.'; return; }
+  const g = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  const u = { s1: 'https://lrclib.net/', s2: g + encodeURIComponent(' lirik lrc'), s3: g + encodeURIComponent(' lirik karaoke') }[k];
+  window.open(u, '_blank', 'noopener');
+  $('ls').textContent = 'Situs dibuka. Salin lirik ber-timestamp ([menit:detik]), lalu tempel di Edit lirik manual dan klik Terapkan.';
+}
+$('s1').onclick = () => openSite('s1');
+$('s2').onclick = () => openSite('s2');
+$('s3').onclick = () => openSite('s3');
+$('qb').onclick = () => Q[cur] && find(Q[cur], $('qs').value);
+
+$('addAudioBtn').onclick = () => $('af').click();
+$('af').onchange = async (e) => {
+  const fs = [...e.target.files], L = {};
+  fs.filter((f) => /\.lrc$/i.test(f.name)).forEach((f) => { L[base(f.name)] = f; });
+  for (const f of fs.filter((f) => !/\.lrc$/i.test(f.name))) {
+    const it = { name: clean(base(f.name)), url: URL.createObjectURL(f), cands: [], ci: -1, lrc: '', st: 'none' };
+    if (L[base(f.name)]) {
+      it.lrc = await L[base(f.name)].text();
+      it.st = 'ok';
+    }
+    Q.push(it);
+    if (!it.lrc) find(it);
+  }
+  e.target.value = '';
+  draw();
+  if (cur < 0 && Q.length) play(0);
+};
+
+
+function setTvFullscreen(on) {
+  document.body.classList.toggle('tv-fullscreen', Boolean(on));
+  if (on && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else if (!on && document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+$('tvFullscreenBtn').onclick = () => setTvFullscreen(true);
+$('exitTvBtn').onclick = () => setTvFullscreen(false);
+window.addEventListener('keydown', (e) => {
+  if ((e.key === 'Escape' || e.key === 'Backspace') && document.body.classList.contains('tv-fullscreen')) {
+    if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+      e.preventDefault();
+      setTvFullscreen(false);
+    }
+  }
+});
+// Auto-start in TV Fullscreen if URL has ?tv=1
+if (new URLSearchParams(location.search).get('tv') === '1') {
+  setTimeout(() => setTvFullscreen(true), 150);
+}
+
+(function(){
+
+const S = {
+  mode: 'karaoke',
+  lyrics: [],
+  liveText: { final: '', interim: '', translated: '', seq: 0, leaving: false },
+  style: {
+    font: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+    size: 46,
+    fw: 700,
+    hideBeforeStart: true,
+    showUpcoming: false,
+    bgMode: 'transparent',
+    bgColor1: '#0f1117',
+    bgGrad1: '#1e1b4b',
+    bgGrad2: '#090a0f',
+    bgAngle: 135,
+    bgDim: 80,
+    bgBlur: 0,
+    bgMediaData: '',
+    bgMediaType: '',
+    layoutMode: 'mv-spread',
+    dynamicScale: 'uniform',
+    animIn: 'ppt-float-up',
+    durIn: 0.75,
+    stagger: 70,
+    animOut: 'out-fade',
+    durOut: 0.65,
+    colorMode: 'solid',
+    active: '#ffffff',
+    active2: '#cbd5e1',
+    next: '#e2e8f0',
+    stroke: '#000000',
+    sw: 0,
+    glowBlur: 18,
+    cardTheme: 'clean-nobox',
+    xPos: 50,
+    yPos: 54,
+    maxW: 52,
+    tilt: 0,
+    align: 'center',
+    uc: 'KAPITAL',
+    letterSpacing: 1,
+    jpTag: ''
+  },
+  clock: { playing: false, pos: 0, at: 0, offset: 0, rate: 1 }
+};
+
+const pvStage = document.getElementById('pvStage');
+const stage = pvStage.querySelector('#stage');
+const rw = pvStage.querySelector('#rows');
+const cd = pvStage.querySelector('#cd');
+const tt = pvStage.querySelector('#tt');
+const bgMediaLayer = pvStage.querySelector('#bgMediaLayer');
+let lastBgMediaSig = '';
+
+function applyBackground() {
+  const s = S.style;
+  const mode = s.bgMode || 'transparent';
+  const dim = (s.bgDim ?? 80) / 100;
+  const blurPx = s.bgBlur || 0;
+
+  if (mode === 'transparent') {
+    pvStage.style.background = 'transparent';
+    bgMediaLayer.style.display = 'none';
+    bgMediaLayer.innerHTML = '';
+    lastBgMediaSig = '';
+    return;
+  }
+
+  if (mode === 'solid') {
+    pvStage.style.background = s.bgColor1 || '#0f1117';
+    bgMediaLayer.style.display = 'none';
+    return;
+  }
+
+  if (mode === 'gradient') {
+    const ang = s.bgAngle ?? 135;
+    pvStage.style.background = `linear-gradient(${ang}deg, ${s.bgGrad1 || '#1e1b4b'}, ${s.bgGrad2 || '#090a0f'})`;
+    bgMediaLayer.style.display = 'none';
+    return;
+  }
+
+  if ((mode === 'image' || mode === 'video') && s.bgMediaData) {
+    pvStage.style.background = '#000';
+    bgMediaLayer.style.display = 'block';
+    const sig = `${mode}|${s.bgMediaData.slice(0, 64)}|${s.bgMediaData.length}`;
+    if (sig !== lastBgMediaSig) {
+      lastBgMediaSig = sig;
+      if (mode === 'video') {
+        bgMediaLayer.innerHTML = `<video src="${s.bgMediaData}" autoplay loop muted playsinline></video>`;
+      } else {
+        bgMediaLayer.innerHTML = `<img src="${s.bgMediaData}" alt="">`;
+      }
+    }
+    const el = bgMediaLayer.firstElementChild;
+    if (el) {
+      el.style.filter = `brightness(${dim}) blur(${blurPx}px)`;
+    }
+  } else {
+    pvStage.style.background = '#0f1117';
+    bgMediaLayer.style.display = 'none';
+  }
+}
+
+const GRADIENTS = {
+  'apple-aurora': (c1, c2) => `linear-gradient(120deg, ${c1} 0%, ${c2} 55%, #c084fc 100%)`,
+  'tokyo-neon': (c1, c2) => `linear-gradient(115deg, ${c1} 0%, #f43f5e 45%, ${c2} 100%)`,
+  'sakura-sunset': (c1, c2) => `linear-gradient(120deg, ${c1} 0%, ${c2} 50%, #fb923c 100%)`,
+  'cyber-mint': (c1, c2) => `linear-gradient(120deg, ${c1} 0%, #34d399 48%, ${c2} 100%)`,
+  'gold-cinema': (c1, c2) => `linear-gradient(120deg, ${c1} 0%, #fde047 45%, ${c2} 100%)`,
+  'crimson-stage': (c1, c2) => `linear-gradient(120deg, ${c1} 0%, ${c2} 55%, #fb923c 100%)`
+};
+
+const PPT_CYCLE_IN = [
+  'ppt-float-up',
+  'ppt-blur-focus',
+  'ppt-fly-left',
+  'ppt-zoom-in',
+  'ppt-letter-expand',
+  'ppt-fly-right',
+  'ppt-float-down',
+  'ppt-zoom-out',
+  'ppt-split'
+];
+
+function getInAnimClass(seedIndex) {
+  const m = S.style.animIn || 'ppt-float-up';
+  if (m === 'ppt-auto-mix') {
+    return 'in-' + PPT_CYCLE_IN[Math.abs(seedIndex) % PPT_CYCLE_IN.length];
+  }
+  return 'in-' + m;
+}
+
+function getOutAnimClass() {
+  const m = S.style.animOut || 'out-fade';
+  return 'out-' + m;
+}
+
+function computeLineMultiplier(wordCount) {
+  const mode = S.style.dynamicScale || 'uniform';
+  if (mode === 'uniform') return 1;
+  if (wordCount <= 1) return 1.55;
+  if (wordCount === 2) return 1.32;
+  if (wordCount === 3) return 1.15;
+  if (wordCount <= 5) return 1.04;
+  return 0.92;
+}
+
+function getWordScale(wordIdx, totalWords) {
+  const mode = S.style.dynamicScale || 'uniform';
+  if (mode === 'mv-rhythmic') {
+    if (totalWords === 1) return 1;
+    return wordIdx % 2 === 0 ? 1.14 : 0.86;
+  }
+  if (mode === 'mv-spotlight') {
+    if (totalWords === 1) return 1;
+    if (wordIdx === totalWords - 1 || wordIdx === 0) return 1.16;
+    return 0.9;
+  }
+  return 1;
+}
+
+function makeWordSpan(item, idx, total, animInCls, staggerMs, animateNow) {
+  const mode = S.style.colorMode || 'solid';
+  const isGrad = mode !== 'solid' && Boolean(GRADIENTS[mode]);
+
+  const sp = document.createElement('span');
+  sp.className = 'word-span ' + (isGrad ? 'grad-word' : 'solid-word') + (item.interim ? ' sub-interim' : '');
+  if (animateNow && animInCls !== 'in-none') {
+    sp.classList.add('anim-in-item', animInCls);
+    sp.style.setProperty('--delay-in', (idx * staggerMs) + 'ms');
+  }
+  const wScale = getWordScale(idx, total);
+  if (wScale !== 1) {
+    sp.style.fontSize = wScale.toFixed(3) + 'em';
+  }
+  sp.textContent = item.text;
+  return sp;
+}
+
+function buildStyledLayout(container, finalWords, interimWords, prevWordCount, seedIndex) {
+  const allWords = [
+    ...finalWords.map((w) => ({ text: w, interim: false })),
+    ...interimWords.map((w) => ({ text: w, interim: true }))
+  ];
+  const total = allWords.length;
+  const lineMult = computeLineMultiplier(total);
+  container.style.fontSize = lineMult.toFixed(3) + 'em';
+
+  const layout = S.style.layoutMode || 'mv-spread';
+  const animInCls = getInAnimClass(seedIndex);
+  const staggerMs = Math.max(0, +S.style.stagger || 0);
+
+  if (layout === 'mv-columns' && total >= 2) {
+    container.className = 'sub-primary layout-mv-columns';
+    const mid = Math.ceil(total / 2);
+    const leftWords = allWords.slice(0, mid);
+    const rightWords = allWords.slice(mid);
+
+    const colL = document.createElement('div');
+    colL.className = 'mv-col';
+    leftWords.forEach((item, i) => {
+      const globalIdx = i;
+      const animateNow = prevWordCount === 0 || globalIdx >= prevWordCount;
+      colL.appendChild(makeWordSpan(item, globalIdx, total, animInCls, staggerMs, animateNow));
+    });
+
+    const colR = document.createElement('div');
+    colR.className = 'mv-col mv-col-right';
+    rightWords.forEach((item, i) => {
+      const globalIdx = mid + i;
+      const animateNow = prevWordCount === 0 || globalIdx >= prevWordCount;
+      colR.appendChild(makeWordSpan(item, globalIdx, total, animInCls, staggerMs, animateNow));
+    });
+
+    container.appendChild(colL);
+    container.appendChild(colR);
+    return total;
+  }
+
+  if (layout === 'mv-spread' && total >= 2 && total <= 5) {
+    container.className = 'sub-primary layout-mv-spread';
+  } else if (layout === 'mv-stacked') {
+    container.className = 'sub-primary layout-mv-stacked';
+  } else {
+    container.className = 'sub-primary layout-flow';
+  }
+
+  allWords.forEach((item, idx) => {
+    const animateNow = prevWordCount === 0 || idx >= prevWordCount;
+    container.appendChild(makeWordSpan(item, idx, total, animInCls, staggerMs, animateNow));
+  });
+
+  return total;
+}
+
+function css() {
+  const s = S.style;
+  applyBackground();
+
+  const r = Math.max(0, +s.sw || 0);
+  const glowB = Math.max(0, +s.glowBlur || 0);
+  const sh = [];
+  if (r) {
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * 6.283185;
+      sh.push(`${(Math.cos(a) * r).toFixed(1)}px ${(Math.sin(a) * r).toFixed(1)}px 0 ${s.stroke || '#000'}`);
+    }
+  }
+  if (glowB > 0) {
+    sh.push(`0 2px ${glowB}px rgba(0,0,0,.55)`);
+  }
+  if (!sh.length) sh.push('none');
+
+  const align = s.align || 'center';
+  const flexAlign = { left: 'flex-start', right: 'flex-end', center: 'center' }[align] || 'center';
+  const c1 = s.active || '#ffffff';
+  const c2 = s.active2 || '#cbd5e1';
+  const mode = s.colorMode || 'solid';
+  const gradFn = GRADIENTS[mode];
+
+  stage.style.fontWeight = s.fw || 700;
+  stage.style.textTransform = s.uc === 'KAPITAL' ? 'uppercase' : 'none';
+  stage.style.fontFamily = s.font || 'sans-serif';
+  stage.style.fontSize = (s.size || 46) + 'px';
+  stage.style.textAlign = align;
+  stage.style.alignItems = flexAlign;
+  stage.style.left = (s.xPos ?? 50) + '%';
+  stage.style.top = (s.yPos ?? 54) + '%';
+  stage.style.width = (s.maxW ?? 52) + '%';
+  stage.style.setProperty('--tilt', (s.tilt || 0) + 'deg');
+  stage.style.setProperty('--ls', (s.letterSpacing || 0) + 'px');
+  stage.style.setProperty('--jc', flexAlign);
+  stage.style.setProperty('--dur-in', (s.durIn || 0.75) + 's');
+  stage.style.setProperty('--dur-out', (s.durOut || 0.65) + 's');
+  stage.style.setProperty('--sh', sh.join(','));
+  stage.style.setProperty('--glow-blur', glowB + 'px');
+  stage.style.setProperty('--c1', c1);
+  stage.style.setProperty('--c2', c2);
+  stage.style.setProperty('--glow', c2 + '66');
+  if (gradFn) {
+    stage.style.setProperty('--grad', gradFn(c1, c2));
+  }
+
+  rw.style.alignItems = flexAlign;
+  cd.style.textAlign = align;
+}
+
+function pos() {
+  const c = S.clock;
+  return (c.playing ? c.pos + (Date.now() - c.at) / 1000 * (c.rate || 1) : c.pos) + (c.offset || 0);
+}
+
+/* Smooth PowerPoint-Style In & Out Renderer */
+let lastRenderKey = '';
+let activeCardSeq = -1;
+let prevRenderedWordCount = 0;
+
+function renderLiveText() {
+  const lt = S.liveText || {};
+  const fin = lt.final || '';
+  const intm = lt.interim || '';
+  const tr = lt.translated || '';
+  const seq = lt.seq || 0;
+  const leaving = Boolean(lt.leaving);
+
+  const key = `live|${seq}|${leaving ? 1 : 0}|${fin}|${intm}|${tr}|${S.style.colorMode}|${S.style.active}|${S.style.active2}|${S.style.next}|${S.style.cardTheme}|${S.style.animIn}|${S.style.animOut}|${S.style.durIn}|${S.style.durOut}|${S.style.stagger}|${S.style.layoutMode}|${S.style.dynamicScale}`;
+  if (key === lastRenderKey) return;
+  lastRenderKey = key;
+
+  cd.textContent = '';
+  if (!fin && !intm && !tr) {
+    rw.innerHTML = '';
+    activeCardSeq = -1;
+    prevRenderedWordCount = 0;
+    return;
+  }
+
+  let card = rw.querySelector('.sub-card');
+  const isNewPhrase = !card || activeCardSeq !== seq;
+
+  if (leaving && card) {
+    const outCls = getOutAnimClass();
+    card.classList.add('anim-out-wrap', outCls);
+    return;
+  }
+
+  if (isNewPhrase) {
+    activeCardSeq = seq;
+    prevRenderedWordCount = 0;
+    rw.innerHTML = '';
+
+    card = document.createElement('div');
+    const cardCls = 'card-' + (S.style.cardTheme || 'clean-nobox');
+    card.className = `sub-card ${cardCls}`;
+    card.style.alignItems = stage.style.alignItems;
+
+    if (S.style.cardTheme !== 'clean-nobox' && S.style.jpTag) {
+      const chip = document.createElement('div');
+      chip.className = 'jp-chip';
+      const dot = document.createElement('i');
+      dot.className = 'jp-dot';
+      chip.appendChild(dot);
+      chip.appendChild(document.createTextNode(S.style.jpTag));
+      card.appendChild(chip);
+    }
+
+    const primary = document.createElement('div');
+    primary.className = 'sub-primary';
+    card.appendChild(primary);
+
+    const subTr = document.createElement('div');
+    subTr.className = 'sub-translated';
+    subTr.style.display = 'none';
+    card.appendChild(subTr);
+
+    rw.appendChild(card);
+  }
+
+  const primary = card.querySelector('.sub-primary');
+  primary.innerHTML = '';
+  const fWords = fin ? fin.split(/\s+/).filter(Boolean) : [];
+  const iWords = intm ? intm.split(/\s+/).filter(Boolean) : [];
+  prevRenderedWordCount = buildStyledLayout(primary, fWords, iWords, prevRenderedWordCount, seq);
+
+  const subTr = card.querySelector('.sub-translated');
+  if (tr) {
+    subTr.style.display = 'block';
+    subTr.style.color = S.style.next || '#e2e8f0';
+    subTr.textContent = tr;
+  } else {
+    subTr.style.display = 'none';
+  }
+}
+
+let lastKaraokeOutKey = '';
+
+function frame() {
+  if (S.mode === 'transcribe') {
+    renderLiveText();
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  const L = S.lyrics;
+  const t = pos();
+  if (!L || !L.length) {
+    if (lastRenderKey !== 'empty') {
+      lastRenderKey = 'empty';
+      rw.innerHTML = '';
+      cd.textContent = '';
+    }
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  let lo = 0, hi = L.length - 1, i = -1;
+  while (lo <= hi) {
+    const m = (lo + hi) >> 1;
+    if (L[m].t <= t) { i = m; lo = m + 1; }
+    else hi = m - 1;
+  }
+
+  const hideBeforeStart = S.style.hideBeforeStart !== false;
+  const showUpcoming = Boolean(S.style.showUpcoming);
+
+  // If song hasn't reached the first lyric line yet and hideBeforeStart is enabled, keep screen completely clean!
+  if (i < 0 && hideBeforeStart) {
+    if (lastRenderKey !== 'intro-hidden') {
+      lastRenderKey = 'intro-hidden';
+      rw.innerHTML = '';
+      cd.textContent = '';
+    }
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  const durOutSec = Math.max(0.15, +S.style.durOut || 0.65);
+  const live = i >= 0 && t <= L[i].e + 0.35;
+  const isExiting = live && (L[i].e + 0.35 - t) <= durOutSec && (L[i].e - L[i].t) > durOutSec * 1.1;
+
+  // When not live (between lines), only show upcoming line if showUpcoming is enabled
+  if (!live && !showUpcoming) {
+    const n = L[i + 1];
+    const c = (n && n.t - t <= 3.5 && n.t - (i >= 0 ? L[i].e : 0) >= 4) ? Math.ceil(n.t - t) : 0;
+    const gapKey = `gap|${i}|${c}`;
+    if (gapKey !== lastRenderKey) {
+      lastRenderKey = gapKey;
+      rw.innerHTML = '';
+      cd.textContent = c > 0 ? Array(c).fill('•').join(' ') : '';
+    }
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  const a = live ? i : i + 1;
+  const n = L[a];
+  const c = (!live && n && n.t - t <= 3.5 && n.t - (i >= 0 ? L[i].e : 0) >= 4) ? Math.ceil(n.t - t) : 0;
+  const key = `k|${a}|${live ? 1 : 0}|${isExiting ? 1 : 0}|${c}|${showUpcoming ? 1 : 0}|${S.style.colorMode}|${S.style.active}|${S.style.active2}|${S.style.next}|${S.style.animIn}|${S.style.animOut}|${S.style.durIn}|${S.style.durOut}|${S.style.stagger}|${S.style.layoutMode}|${S.style.dynamicScale}`;
+
+  if (key !== lastRenderKey) {
+    lastRenderKey = key;
+    cd.textContent = c > 0 ? Array(c).fill('•').join(' ') : '';
+
+    if (isExiting) {
+      const activeEl = rw.querySelector('.line.active');
+      if (activeEl && lastKaraokeOutKey !== `out-${a}`) {
+        lastKaraokeOutKey = `out-${a}`;
+        activeEl.classList.add('anim-out-wrap', getOutAnimClass());
+      }
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    lastKaraokeOutKey = '';
+    rw.innerHTML = '';
+
+    const indicesToRender = showUpcoming ? [a, a + 1] : [a];
+    indicesToRender.forEach((idx, slot) => {
+      const item = L[idx];
+      if (!item || !item.text) return;
+      const d = document.createElement('div');
+      const isActiveLine = slot === 0 && live;
+      d.className = `line ${isActiveLine ? 'active' : 'next'}`;
+      if (isActiveLine) {
+        const words = item.text.split(/\s+/).filter(Boolean);
+        buildStyledLayout(d, words, [], 0, idx);
+      } else {
+        d.style.color = S.style.next || '#e2e8f0';
+        d.textContent = item.text;
+      }
+      rw.appendChild(d);
+    });
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function apply(p) {
+  if (p.mode !== undefined) { S.mode = p.mode; lastRenderKey = ''; }
+  if (p.lyrics !== undefined) { S.lyrics = p.lyrics; lastRenderKey = ''; }
+  if (p.liveText !== undefined) { S.liveText = p.liveText; lastRenderKey = ''; }
+  if (p.style) { Object.assign(S.style, p.style); css(); }
+  if (p.clock) S.clock = p.clock;
+  if (p.title !== undefined) tt.textContent = p.title;
+}
+
+window.__applyOverlayState = apply;
+css();
+frame();
+
+})();
+
+
+addEventListener('keydown', (e) => {
+  if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) {
+    e.preventDefault(); tap(); return;
+  }
+  if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) {
+    e.preventDefault();
+    if (isYT() && YTReady && YTP && typeof YTP.getPlayerState === 'function') {
+      YTP.getPlayerState() === 1 ? YTP.pauseVideo() : YTP.playVideo();
+    } else {
+      au.paused ? au.play() : au.pause();
+    }
+  }
+});
+
+$('jsStatus').textContent = 'v10.1 Standalone HTML / TV Ready';
+$('jsStatus').style.color = 'var(--ok)';
+
+post({ mode: 'karaoke', style: style(), lyrics: [], liveText: { final: '', interim: '', translated: '', seq: 0, leaving: false }, title: '' });
+push();
+</script></body></html>
