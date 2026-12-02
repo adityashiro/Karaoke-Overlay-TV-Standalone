@@ -11,6 +11,7 @@ CARA A — Otomatis di Mac (1 Klik):
 3. Kirim app-debug.apk ke STB Android TV lewat LocalSend lalu install!
 
 CARA B — Tanpa Install Apa Pun di Mac (Pakai GitHub Actions):
-1. Upload isi folder ini ke repository baru di GitHub.
+1. Push repository ini ke GitHub.
 2. Buka tab Actions -> pilih "Build Android TV APK" -> klik "Run workflow".
-3. Unduh artifact "KaraokeOverlayTV-v10.1-APK" berisi app-debug.apk, lalu kirim ke STB via LocalSend.
+3. Setelah build selesai, buka run tersebut dan unduh artifact "KaraokeOverlayTV-v10.1-APK".
+4. Ekstrak app-debug.apk, lalu kirim ke STB via LocalSend dan install.
